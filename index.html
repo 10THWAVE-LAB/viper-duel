@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>VIPER DUEL — Pistol Arena</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔫</text></svg>">
+<style>
+:root{
+  --bg:#06121f; --bg2:#0a1c30; --panel:#0d2338; --panel2:#102a44;
+  --line:#1d3f5e; --txt:#e8f2fb; --mut:#8fb0c9;
+  --cyan:#22d3ee; --yel:#facc15; --red:#ef4444; --grn:#22c55e;
+  --accent:#f59e0b;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  color:var(--txt); overscroll-behavior:none; touch-action:manipulation;
+}
+#app{
+  position:relative; width:100%; max-width:480px; height:100dvh; margin:0 auto;
+  background:linear-gradient(180deg,#081828 0%,#06121f 55%,#04101c 100%);
+  overflow:hidden;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.screen.active{display:flex}
+button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
+::-webkit-scrollbar{width:0;height:0}
+
+/* ---------- shared ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px}
+.logo{font-weight:900;font-style:italic;letter-spacing:1px;font-size:22px;line-height:1}
+.logo b{color:var(--cyan)}
+.logo small{display:block;font-size:9px;letter-spacing:4px;color:var(--mut);font-style:normal;font-weight:600}
+.coins{display:flex;align-items:center;gap:6px;background:#12283f;border:1px solid var(--line);
+  border-radius:999px;padding:7px 12px;font-weight:800;font-size:15px}
+.coins .c{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#f59e0b 60%,#b45309);
+  display:inline-flex;align-items:center;justify-content:center;color:#451a03;font-size:11px;font-weight:900}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;font-weight:900;letter-spacing:2px;font-size:16px}
+.btn-play{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#1c1005;box-shadow:0 4px 0 #92400e,0 8px 18px rgba(245,158,11,.35)}
+.btn-play:active{transform:translateY(3px);box-shadow:0 1px 0 #92400e}
+.btn-ghost{background:#12283f;border:1px solid var(--line);color:var(--txt)}
+.btn-cyan{background:linear-gradient(180deg,#22d3ee,#0891b2);color:#04202a;box-shadow:0 4px 0 #155e75}
+.btn-cyan:active{transform:translateY(3px);box-shadow:0 1px 0 #155e75}
+.btn:disabled{opacity:.45;filter:grayscale(.6)}
+.backbtn{background:none;color:var(--cyan);font-weight:800;font-size:15px;letter-spacing:1px;padding:6px 2px}
+.note{font-size:11px;color:var(--mut);text-align:center;line-height:1.5;padding:0 18px}
+
+/* ---------- lobby ---------- */
+.showcase{
+  margin:8px 14px 0;background:radial-gradient(120% 130% at 50% 0%,#123a5c 0%,var(--panel) 55%,#0a1a2c 100%);
+  border:1px solid var(--line);border-radius:18px;padding:14px 12px 10px;position:relative;overflow:hidden;
+}
+.showcase::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(115deg,transparent 0 26px,rgba(34,211,238,.04) 26px 28px);pointer-events:none}
+.tag{position:absolute;top:10px;left:12px;background:var(--red);font-size:10px;font-weight:900;letter-spacing:1px;
+  padding:4px 8px;border-radius:6px;z-index:2}
+.tag.epic{background:linear-gradient(90deg,#a855f7,#6366f1)}
+.pistol-wrap{display:flex;align-items:center;justify-content:center;padding:26px 4px 6px;min-height:150px}
+.pistol-wrap svg{width:100%;max-width:330px;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.gunname{font-size:20px;font-weight:900;letter-spacing:1px;text-align:center}
+.gunname span{color:var(--cyan)}
+.gunsub{text-align:center;color:var(--mut);font-size:12px;margin-top:2px;letter-spacing:1px}
+.stars{text-align:center;font-size:20px;letter-spacing:4px;margin:8px 0 2px;color:var(--yel);text-shadow:0 0 12px rgba(250,204,21,.6)}
+.stars .off{color:#334155;text-shadow:none}
+.statrow{display:flex;gap:8px;margin-top:10px}
+.stat{flex:1;background:#0a1a2c;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
+.stat b{display:block;font-size:16px;color:var(--cyan)}
+.stat span{font-size:9px;letter-spacing:1px;color:var(--mut)}
+.skinrow{display:flex;gap:8px;padding:10px 14px 0;overflow-x:auto}
+.chip{flex:0 0 auto;min-width:76px;background:#0d2338;border:2px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.chip.sel{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 0 14px rgba(34,211,238,.35)}
+.chip .dot{width:34px;height:14px;border-radius:4px;margin:0 auto 6px;border:1px solid rgba(255,255,255,.25)}
+.chip b{display:block;font-size:12px}
+.chip span{font-size:10px;color:var(--mut)}
+.lobby-btns{padding:12px 14px 8px;display:flex;flex-direction:column;gap:10px}
+.btnrow{display:flex;gap:10px}
+.btnrow .btn{flex:1}
+.best{margin:2px 14px 0;background:#0d2338;border:1px solid var(--line);border-radius:12px;
+  display:flex;justify-content:space-around;padding:10px 6px}
+.best div{text-align:center}
+.best b{display:block;font-size:16px}
+.best span{font-size:9px;letter-spacing:1px;color:var(--mut)}
+
+/* ---------- shop / trade ---------- */
+.page{padding:6px 14px 16px;display:flex;flex-direction:column;gap:12px}
+.page h2{font-size:18px;letter-spacing:1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h3{font-size:16px;letter-spacing:.5px}
+.card p{font-size:13px;color:var(--mut);line-height:1.5;margin-top:4px}
+.skin-card{display:flex;gap:12px;align-items:center}
+.skin-card .sw{width:64px;height:64px;border-radius:12px;flex:0 0 64px;display:flex;align-items:center;justify-content:center;
+  font-size:26px;border:1px solid rgba(255,255,255,.2)}
+.skin-card .info{flex:1}
+.price{font-weight:900;color:var(--yel);font-size:15px}
+.owned-tag{color:var(--grn);font-weight:800;font-size:13px}
+.trade-offer{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 0}
+.trade-offer .mini{width:84px;text-align:center}
+.trade-offer .mini .sw{width:64px;height:64px;margin:0 auto 6px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid rgba(255,255,255,.2)}
+.trade-offer .mini b{font-size:12px;display:block}
+.trade-offer .mini span{font-size:10px;color:var(--mut)}
+.trade-offer .arrow{font-size:26px;color:var(--cyan);font-weight:900}
+.trader{display:flex;gap:10px;align-items:center}
+.trader .face{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);
+  display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 52px}
+.bubble{flex:1;background:#12283f;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;color:#dbeafe}
+.bubble::before{content:"";position:absolute}
+
+/* ---------- game ---------- */
+#game{background:#0a1626}
+#hud{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px;background:linear-gradient(180deg,#081828,#0a1c30);border-bottom:1px solid var(--line);z-index:5}
+.hud-row{display:flex;align-items:flex-start;gap:10px}
+.hpbox{flex:1}
+.hpbox.right{text-align:right}
+.hpname{font-size:11px;font-weight:800;letter-spacing:1px;margin-bottom:4px}
+.hpname span{color:var(--cyan)}
+.hpbar{height:12px;background:#0a1a2c;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.hpbar .hpfill{height:100%;width:100%;border-radius:999px;transition:width .18s}
+.hpfill.you{background:linear-gradient(90deg,#22c55e,#4ade80)}
+.hpfill.bot{background:linear-gradient(90deg,#ef4444,#f87171)}
+.hpbox.right .hpfill{float:right}
+.timerbox{text-align:center;min-width:64px}
+#timer{font-size:22px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#timer.sd{color:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+#round-label{font-size:9px;letter-spacing:2px;color:var(--mut);margin-top:3px}
+#round-label.sd{color:var(--red);font-weight:900}
+.hud-row2{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+#score{font-size:13px;font-weight:900;letter-spacing:1px}
+#ammo{font-size:15px;font-weight:900;color:var(--yel);font-variant-numeric:tabular-nums}
+#ammo.low{color:var(--red);animation:blink .6s steps(2) infinite}
+#prompt{min-height:20px;text-align:center;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--yel);margin-top:4px}
+#prompt:empty{display:none}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#banner{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.9);font-size:38px;font-weight:900;
+  font-style:italic;letter-spacing:2px;color:#fff;text-shadow:0 0 18px rgba(34,211,238,.8),0 4px 0 rgba(0,0,0,.5);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;z-index:6}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner.red{color:#fecaca;text-shadow:0 0 18px rgba(239,68,68,.9),0 4px 0 rgba(0,0,0,.5)}
+#banner.gold{color:#fef08a;text-shadow:0 0 18px rgba(250,204,21,.9),0 4px 0 rgba(0,0,0,.5)}
+#joystick{position:absolute;left:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:112px;height:112px;border-radius:50%;
+  background:rgba(13,35,56,.55);border:2px solid rgba(34,211,238,.45);z-index:5;touch-action:none}
+#stick{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#67e8f9,#0891b2);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#firebtn{position:absolute;right:16px;bottom:calc(26px + env(safe-area-inset-bottom,0px));width:88px;height:88px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fca5a5,#dc2626 65%);border:3px solid #7f1d1d;color:#fff;font-weight:900;
+  font-size:16px;letter-spacing:1px;display:flex;align-items:center;justify-content:center;z-index:5;
+  box-shadow:0 6px 18px rgba(220,38,38,.45);user-select:none;touch-action:none}
+#firebtn:active{transform:scale(.92);background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c 65%)}
+#reloadbtn{position:absolute;right:118px;bottom:calc(30px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;
+  background:rgba(13,35,56,.8);border:2px solid var(--yel);color:var(--yel);font-size:24px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;z-index:5;user-select:none;touch-action:none}
+#reloadbtn:active{transform:scale(.9)}
+#aimhint{position:absolute;right:14px;top:10px;font-size:10px;letter-spacing:1px;color:rgba(232,242,251,.55);
+  background:rgba(6,18,31,.5);padding:5px 8px;border-radius:8px;pointer-events:none;z-index:4}
+#endscreen{position:absolute;inset:0;background:rgba(4,12,22,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+#endscreen.show{display:flex}
+.endcard{background:linear-gradient(180deg,#102a44,#0a1c30);border:1px solid var(--line);border-radius:20px;
+  padding:24px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#end-title{font-size:40px;font-weight:900;font-style:italic;letter-spacing:2px}
+#end-title.win{color:var(--yel);text-shadow:0 0 24px rgba(250,204,21,.7)}
+#end-title.lose{color:var(--red);text-shadow:0 0 24px rgba(239,68,68,.7)}
+#end-sub{color:var(--mut);font-size:13px;margin-top:4px}
+#end-coins{font-size:22px;font-weight:900;color:var(--yel);margin:14px 0 6px}
+.endstats{display:flex;justify-content:center;gap:18px;margin:8px 0 18px;font-size:13px;color:var(--mut)}
+.endstats b{display:block;color:var(--txt);font-size:18px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ LOBBY ============ -->
+  <section id="lobby" class="screen active">
+    <div class="topbar">
+      <div class="logo">VIPER<b>DUEL</b><small>PISTOL ARENA</small></div>
+      <div class="coins"><span class="c">C</span><span id="coin-lobby">0</span></div>
+    </div>
+
+    <div class="showcase">
+      <div class="tag" id="skin-tag">EPIC</div>
+      <div class="pistol-wrap" id="pistol-showcase"></div>
+      <div class="gunname">VIPER-9 <span id="skin-name">STANDARD</span></div>
+      <div class="gunsub">SEMI-AUTO SIDEARM &middot; 17-ROUND MAG &middot; 1V1 DUEL</div>
+      <div class="stars" id="stars">★★★★★</div>
+      <div class="statrow">
+        <div class="stat"><b>34</b><span>DAMAGE</span></div>
+        <div class="stat"><b>17</b><span>MAG SIZE</span></div>
+        <div class="stat"><b>FAST</b><span>FIRE RATE</span></div>
+        <div class="stat"><b>1.2s</b><span>RELOAD</span></div>
+      </div>
+    </div>
+
+    <div class="skinrow" id="skin-row"></div>
+
+    <div class="lobby-btns">
+      <button class="btn btn-play" id="btn-play">▶&nbsp; PLAY DUEL</button>
+      <div class="btnrow">
+        <button class="btn btn-ghost" id="btn-shop">🛒 BUY SKINS</button>
+        <button class="btn btn-ghost" id="btn-trade">⇄ TRADE</button>
+      </div>
+    </div>
+
+    <div class="best">
+      <div><b id="stat-wins">0</b><span>DUEL WINS</span></div>
+      <div><b id="stat-kills">0</b><span>TOTAL KILLS</span></div>
+      <div><b id="stat-best">—</b><span>BEST STREAK</span></div>
+    </div>
+    <p class="note" style="margin-top:auto;padding-bottom:14px">Fan-made mini-game inspired by Blood Strike.<br>Original art &amp; sounds only — not affiliated with NetEase.<br>No real multiplayer. No real-money trading.</p>
+  </section>
+
+  <!-- ============ SHOP ============ -->
+  <section id="shop" class="screen">
+    <div class="topbar">
+      <button class="backbtn" id="btn-shop-back">‹ BACK</button>
+      <div class="coins"><span class="c">C</span><span id="coin-shop">0</span></div>
+    </div>
+    <div class="page">
+      <h2>🛒 SKIN SHOP</h2>
+      <p style="color:var(--mut);font-size:13px;line-height:1.5">Earn coins by winning duels — <b style="color:var(--yel)">+25 per kill, +100 per win</b>. Skins change your pistol, tracer color and lobby showcase.</p>
+      <div id="shop-list" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+  </section>
+
+  <!-- ============ TRADE ============ -->
+  <section id="trade" class="screen">
+    <div class="topbar">
+      <button class="backbtn" id="btn-trade-back">‹ BACK</button>
+      <div class="coins"><span class="c">C</span><span id="coin-trade">0</span></div>
+    </div>
+    <div class="page">
+      <h2>⇄ SKIN TRADE</h2>
+      <div class="card trader">
+        <div class="face">🤖</div>
+        <div class="bubble" id="trader-msg">Yo, I'm <b>RAZOR</b> — the arena trader. Got a skin you don't vibe with? Swap it with me. Mock trade only, no real money, no funny business.</div>
+      </div>
+      <div class="card">
+        <h3>Your skin to offer</h3>
+        <p>Pick one skin you own (not the Standard one).</p>
+        <div id="trade-own" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>Razor's offer</h3>
+        <div class="trade-offer" id="trade-offer">
+          <div class="mini"><div class="sw" style="background:#334155">?</div><b>—</b><span>pick a skin first</span></div>
+        </div>
+        <p id="trade-fee" style="text-align:center">Trade fee: <b style="color:var(--yel)">50 coins</b></p>
+        <button class="btn btn-cyan" id="btn-accept-trade" disabled style="margin-top:10px">ACCEPT TRADE</button>
+        <button class="btn btn-ghost" id="btn-reroll" style="margin-top:8px">🔄 NEW OFFER</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="screen" style="overflow:hidden">
+    <div id="hud">
+      <div class="hud-row">
+        <div class="hpbox">
+          <div class="hpname">YOU <span id="hp-you-num">100</span></div>
+          <div class="hpbar"><div id="hp-you" class="hpfill you"></div></div>
+        </div>
+        <div class="timerbox">
+          <div id="timer">0:45</div>
+          <div id="round-label">ROUND 1</div>
+        </div>
+        <div class="hpbox right">
+          <div class="hpname"><span id="hp-bot-num">100</span> VIPER-BOT</div>
+          <div class="hpbar"><div id="hp-bot" class="hpfill bot"></div></div>
+        </div>
+      </div>
+      <div class="hud-row2">
+        <div id="score">YOU 0 — 0 BOT</div>
+        <div id="ammo">17 / 51</div>
+      </div>
+      <div id="prompt"></div>
+    </div>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="banner"></div>
+      <div id="joystick"><div id="stick"></div></div>
+      <div id="firebtn">FIRE</div>
+      <div id="reloadbtn">⟳</div>
+      <div id="aimhint">DRAG RIGHT SIDE TO AIM</div>
+    </div>
+    <div id="endscreen">
+      <div class="endcard">
+        <div id="end-title">VICTORY</div>
+        <div id="end-sub">You out-dueled VIPER-BOT</div>
+        <div id="end-coins">+100 COINS</div>
+        <div class="endstats" id="end-stats"></div>
+        <button class="btn btn-play" id="btn-rematch">↻ REMATCH</button>
+        <button class="btn btn-ghost" id="btn-lobby" style="margin-top:10px">LOBBY</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script>
+"use strict";
+/* ================= VIPER DUEL — original fan-made mini-game ================= */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
+
+/* ---------- save / skins ---------- */
+const SKINS={
+  standard:{name:"STANDARD",price:0,        tag:"COMMON",stars:3,body:"#3b4a5a",accent:"#22d3ee",grip:"#1f2937",tracer:"#ffd166",sw:"linear-gradient(135deg,#475569,#1e293b)",emoji:"🔫"},
+  frost:   {name:"FROST",   price:150,      tag:"RARE",  stars:4,body:"#bfe3f5",accent:"#38bdf8",grip:"#164e63",tracer:"#7dd3fc",sw:"linear-gradient(135deg,#e0f2fe,#38bdf8)",emoji:"❄️"},
+  ember:   {name:"EMBER",   price:300,      tag:"EPIC",  stars:4,body:"#3f1d12",accent:"#f97316",grip:"#1c0f0a",tracer:"#fb923c",sw:"linear-gradient(135deg,#f97316,#7c2d12)",emoji:"🔥"},
+  gold:    {name:"GOLD",    price:600,      tag:"LEGENDARY",stars:5,body:"#d4a017",accent:"#fde047",grip:"#451a03",tracer:"#facc15",sw:"linear-gradient(135deg,#fde047,#b45309)",emoji:"👑"},
+};
+let save={coins:50,owned:["standard"],equipped:"standard",wins:0,kills:0,streak:0,best:0};
+try{const s=JSON.parse(localStorage.getItem("viperduel_save"));if(s&&Array.isArray(s.owned))save=Object.assign(save,s);}catch(e){}
+function persist(){try{localStorage.setItem("viperduel_save",JSON.stringify(save));}catch(e){}}
+function skin(){return SKINS[save.equipped];}
+
+/* ---------- audio (WebAudio bleeps, no files) ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function beep(f0,f1,dur,type,vol){
+  const c=ac();if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
+  o.type=type||"square";o.frequency.setValueAtTime(f0,t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30,f1||f0),t+dur);
+  g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02);
+}
+const sfx={
+  shoot(){beep(920,180,.09,"square",.14);beep(140,60,.07,"sawtooth",.08);},
+  eshoot(){beep(520,140,.09,"square",.07);},
+  hit(){beep(300,180,.06,"triangle",.12);},
+  hurt(){beep(180,90,.15,"sawtooth",.14);},
+  dry(){beep(1200,900,.04,"square",.07);},
+  reload(){beep(500,700,.06,"square",.09);setTimeout(()=>beep(700,500,.06,"square",.09),140);},
+  pickup(){beep(660,990,.12,"sine",.14);},
+  round(){beep(523,523,.12,"sine",.14);setTimeout(()=>beep(784,784,.18,"sine",.14),130);},
+  win(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,f,.22,"sine",.15),i*130));},
+  lose(){[400,350,300,220].forEach((f,i)=>setTimeout(()=>beep(f,f*.9,.22,"sawtooth",.1),i*140));},
+  click(){beep(700,700,.05,"sine",.08);},
+  coin(){beep(988,1319,.1,"sine",.12);setTimeout(()=>beep(1319,1568,.14,"sine",.12),90);},
+};
+
+/* ---------- pistol SVG (original design, skin-colored) ---------- */
+function pistolSVG(sk, big){
+  const b=sk.body,a=sk.accent,g=sk.grip;
+  return `<svg viewBox="0 0 340 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Viper-9 pistol">
+  <defs><linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+  <linearGradient id="gr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${g}"/><stop offset="1" stop-color="#0b1220"/></linearGradient></defs>
+  <!-- barrel + slide -->
+  <rect x="30" y="38" width="252" height="34" rx="7" fill="url(#sl)" stroke="${a}" stroke-width="2"/>
+  <rect x="30" y="38" width="252" height="10" rx="5" fill="${a}" opacity=".85"/>
+  <rect x="268" y="44" width="22" height="22" rx="4" fill="#0f172a" stroke="${a}" stroke-width="1.5"/>
+  <rect x="292" y="48" width="10" height="14" rx="2" fill="#111827"/>
+  <!-- front + rear sights -->
+  <rect x="252" y="28" width="8" height="12" rx="2" fill="${a}"/>
+  <rect x="52" y="30" width="10" height="10" rx="2" fill="${a}"/>
+  <!-- slide serrations -->
+  ${[70,84,98,112].map(x=>`<rect x="${x}" y="44" width="6" height="22" rx="2" fill="#0f172a" opacity=".7"/>`).join("")}
+  <!-- viper fang mark -->
+  <path d="M150 46 L168 55 L150 64 L138 55 Z" fill="${a}"/>
+  <text x="205" y="62" font-family="Arial Black,Arial" font-size="15" font-weight="900" fill="${a}" letter-spacing="1">VIPER-9</text>
+  <!-- trigger guard + trigger -->
+  <path d="M128 72 h64 v10 a12 12 0 0 1 -12 12 h-40 a12 12 0 0 1 -12 -12 z" fill="none" stroke="${a}" stroke-width="3"/>
+  <path d="M158 72 q4 14 -2 20" fill="none" stroke="${a}" stroke-width="4" stroke-linecap="round"/>
+  <!-- grip -->
+  <path d="M118 72 h62 l-10 58 a10 10 0 0 1 -10 8 h-22 a10 10 0 0 1 -10 -8 z" fill="url(#gr)" stroke="${a}" stroke-width="2"/>
+  ${[0,1,2].map(i=>`<rect x="122" y="${88+i*14}" width="52" height="5" rx="2.5" fill="${a}" opacity=".45"/>`).join("")}
+  <!-- magazine base -->
+  <rect x="106" y="136" width="66" height="9" rx="4" fill="${a}"/>
+  <!-- muzzle flash accent -->
+  <circle cx="306" cy="55" r="4" fill="${a}" opacity=".9"/>
+  </svg>`;
+}
+function renderShowcase(){
+  const sk=skin();
+  $("pistol-showcase").innerHTML=pistolSVG(sk);
+  $("skin-name").textContent=sk.name;
+  $("skin-tag").textContent=sk.tag;
+  $("skin-tag").className="tag"+(sk.tag==="EPIC"||sk.tag==="LEGENDARY"?" epic":"");
+  $("stars").innerHTML="★★★★★".split("").map((s,i)=>`<span class="${i<sk.stars?"":"off"}">★</span>`).join("");
+  document.querySelectorAll(".coin-num").forEach(e=>e.textContent=save.coins);
+  $("coin-lobby").textContent=save.coins;
+  $("coin-shop").textContent=save.coins;
+  $("coin-trade").textContent=save.coins;
+  $("stat-wins").textContent=save.wins;
+  $("stat-kills").textContent=save.kills;
+  $("stat-best").textContent=save.best>0?save.best:"—";
+  const row=$("skin-row");row.innerHTML="";
+  Object.keys(SKINS).forEach(k=>{
+    const s=SKINS[k],owned=save.owned.includes(k);
+    const d=document.createElement("button");
+    d.className="chip"+(save.equipped===k?" sel":"");
+    d.innerHTML=`<div class="dot" style="background:${s.sw}"></div><b>${s.name}</b><span>${owned?(save.equipped===k?"EQUIPPED":"OWNED"):"🔒 "+s.price+" C"}</span>`;
+    d.onclick=()=>{if(!owned){showShop();return;}save.equipped=k;persist();sfx.click();renderShowcase();};
+    row.appendChild(d);
+  });
+}
+
+/* ---------- screens ---------- */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  if(id==="shop")renderShop();
+  if(id==="trade")renderTrade();
+  renderShowcase();
+}
+$("btn-shop").onclick=()=>{sfx.click();show("shop");};
+$("btn-trade").onclick=()=>{sfx.click();show("trade");};
+$("btn-shop-back").onclick=()=>{sfx.click();show("lobby");};
+$("btn-trade-back").onclick=()=>{sfx.click();show("lobby");};
+
+/* ---------- shop ---------- */
+function renderShop(){
+  const list=$("shop-list");list.innerHTML="";
+  Object.keys(SKINS).forEach(k=>{
+    if(k==="standard")return;
+    const s=SKINS[k],owned=save.owned.includes(k),eq=save.equipped===k;
+    const card=document.createElement("div");
+    card.className="card skin-card";
+    card.innerHTML=`<div class="sw" style="background:${s.sw}">${s.emoji}</div>
+      <div class="info"><h3>VIPER-9 · ${s.name}</h3>
+      <div class="stars" style="text-align:left;font-size:14px;margin:4px 0">${"★".repeat(s.stars)}<span style="color:#334155">${"★".repeat(5-s.stars)}</span></div>
+      <p>${s.tag} skin — ${s.name==="FROST"?"ice-blue slide, frost tracer":s.name==="EMBER"?"molten orange slide, ember tracer":"24k gold slide, gold tracer"}.</p></div>
+      <div style="text-align:right;min-width:86px">
+        ${owned?`<div class="owned-tag">${eq?"✓ EQUIPPED":"OWNED"}</div>`:`<div class="price">${s.price} C</div>`}
+        <button class="btn ${owned?(eq?"btn-ghost":"btn-cyan"):"btn-play"}" style="padding:9px 10px;font-size:12px;margin-top:8px" ${owned&&eq?"disabled":""}>${owned?(eq?"EQUIPPED":"EQUIP"):"BUY"}</button>
+      </div>`;
+    card.querySelector("button").onclick=()=>{
+      if(owned){save.equipped=k;persist();sfx.click();renderShop();renderShowcase();return;}
+      if(save.coins<s.price){$("trader-msg")&&0;alert("Not enough coins — win duels to earn more! (+25/kill, +100/win)");return;}
+      save.coins-=s.price;save.owned.push(k);save.equipped=k;persist();sfx.coin();renderShop();renderShowcase();
+    };
+    list.appendChild(card);
+  });
+}
+
+/* ---------- mock trade ---------- */
+let tradeSel=null,tradeOffer=null;
+function renderTrade(){
+  tradeSel=null;tradeOffer=null;
+  const own=$("trade-own");own.innerHTML="";
+  const tradable=save.owned.filter(k=>k!=="standard");
+  if(!tradable.length){
+    own.innerHTML=`<p style="color:var(--mut);font-size:13px">You only own the Standard skin. Buy a skin in the shop first, then come trade it.</p>`;
+  }
+  tradable.forEach(k=>{
+    const s=SKINS[k];
+    const b=document.createElement("button");
+    b.className="chip"+(tradeSel===k?" sel":"");
+    b.innerHTML=`<div class="dot" style="background:${s.sw}"></div><b>${s.name}</b><span>${s.tag}</span>`;
+    b.onclick=()=>{tradeSel=k;sfx.click();rollOffer();renderTradeSel();};
+    own.appendChild(b);
+  });
+  $("trade-offer").innerHTML=`<div class="mini"><div class="sw" style="background:#334155">?</div><b>—</b><span>pick a skin first</span></div>`;
+  $("btn-accept-trade").disabled=true;
+  $("trader-msg").innerHTML=`Yo, I'm <b>RAZOR</b> — the arena trader. Got a skin you don't vibe with? Swap it with me. Mock trade only, no real money, no funny business.`;
+}
+function renderTradeSel(){
+  document.querySelectorAll("#trade-own .chip").forEach((c,i)=>{
+    const k=save.owned.filter(x=>x!=="standard")[i];
+    c.classList.toggle("sel",k===tradeSel);
+  });
+}
+function rollOffer(){
+  if(!tradeSel)return;
+  const pool=Object.keys(SKINS).filter(k=>k!==tradeSel&&k!=="standard"&&!save.owned.includes(k));
+  const key=pool.length?pool[Math.floor(Math.random()*pool.length)]
+    :Object.keys(SKINS).filter(k=>k!==tradeSel&&k!=="standard")[Math.floor(Math.random()*3)];
+  tradeOffer=key;const s=SKINS[key],mine=SKINS[tradeSel];
+  $("trade-offer").innerHTML=`
+    <div class="mini"><div class="sw" style="background:${mine.sw}">${mine.emoji}</div><b>${mine.name}</b><span>YOURS</span></div>
+    <div class="arrow">⇄</div>
+    <div class="mini"><div class="sw" style="background:${s.sw}">${s.emoji}</div><b>${s.name}</b><span>RAZOR'S</span></div>`;
+  $("trader-msg").innerHTML=`I'll give you my <b>${s.name}</b> (${s.tag}) for your <b>${mine.name}</b> — plus a 50-coin fee. Deal?`;
+  $("btn-accept-trade").disabled=save.coins<50;
+  if(save.coins<50)$("trade-fee").innerHTML=`Trade fee: <b style="color:var(--red)">50 coins — you need ${50-save.coins} more</b>`;
+  else $("trade-fee").innerHTML=`Trade fee: <b style="color:var(--yel)">50 coins</b>`;
+}
+$("btn-reroll").onclick=()=>{if(tradeSel){sfx.click();rollOffer();}};
+$("btn-accept-trade").onclick=()=>{
+  if(!tradeSel||!tradeOffer||save.coins<50)return;
+  save.coins-=50;
+  save.owned=save.owned.filter(k=>k!==tradeSel);
+  if(!save.owned.includes(tradeOffer))save.owned.push(tradeOffer);
+  if(save.equipped===tradeSel)save.equipped=tradeOffer;
+  persist();sfx.coin();
+  $("trader-msg").innerHTML=`Pleasure doing business. <b>${SKINS[tradeOffer].name}</b> is yours now — go show it off in the arena.`;
+  renderTrade();renderShowcase();
+};
+
+/* ================= GAME ENGINE ================= */
+const cv=$("cv"),ctx=cv.getContext("2d");
+let W=0,H=0,DPR=1;
+function resize(){
+  const r=$("stage").getBoundingClientRect();
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  W=Math.max(320,r.width);H=Math.max(320,r.height);
+  cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+  buildArena();
+}
+window.addEventListener("resize",resize);
+
+/* arena: shelves (yellow/blue), crates, sacks — fractions of stage size */
+let obstacles=[];
+function buildArena(){
+  obstacles=[
+    {x:.06,y:.10,w:.20,h:.07,t:"shelfY"},{x:.74,y:.10,w:.20,h:.07,t:"shelfB"},
+    {x:.06,y:.80,w:.20,h:.07,t:"shelfB"},{x:.74,y:.80,w:.20,h:.07,t:"shelfY"},
+    {x:.40,y:.08,w:.20,h:.06,t:"shelfY"},{x:.40,y:.86,w:.20,h:.06,t:"shelfB"},
+    {x:.30,y:.42,w:.13,h:.11,t:"crate"},{x:.57,y:.42,w:.13,h:.11,t:"crate"},
+    {x:.08,y:.45,w:.09,h:.09,t:"sack"},{x:.83,y:.45,w:.09,h:.09,t:"sack"},
+    {x:.44,y:.30,w:.12,h:.07,t:"sack"},
+  ].map(o=>({x:o.x*W,y:o.y*H,w:o.w*W,h:o.h*H,t:o.t}));
+}
+function rectHit(x,y,r){
+  for(const o of obstacles){
+    const cx=clamp(x,o.x,o.x+o.w),cy=clamp(y,o.y,o.y+o.h);
+    if((x-cx)*(x-cx)+(y-cy)*(y-cy)<r*r)return true;
+  }
+  return false;
+}
+function losBlocked(x1,y1,x2,y2){
+  const n=Math.ceil(dist(x1,y1,x2,y2)/8);
+  for(let i=1;i<n;i++){
+    const x=x1+(x2-x1)*i/n,y=y1+(y2-y1)*i/n;
+    for(const o of obstacles)if(x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h)return true;
+  }
+  return false;
+}
+function bulletBlocked(x,y){
+  for(const o of obstacles)if(x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h)return true;
+  return false;
+}
+function freeSpot(margin){
+  for(let i=0;i<60;i++){
+    const x=rand(margin,W-margin),y=rand(margin,H-margin);
+    if(!rectHit(x,y,26))return{x,y};
+  }
+  return{x:W/2,y:H/2};
+}
+
+/* ---------- state ---------- */
+const G={
+  running:false,round:1,scoreYou:0,scoreBot:0,roundT:45,sudden:false,
+  bullets:[],pickups:[],parts:[],dmgNums:[],spawnT:6,roundEndT:0,phase:"idle",
+  p:null,b:null,keys:{},firing:false,aimTouch:null,joy:{x:0,y:0},
+};
+function mkFighter(x,y,isBot){
+  return{x,y,r:15,angle:isBot?Math.PI/2:-Math.PI/2,hp:100,mag:17,reserve:51,
+    reloading:false,reloadT:0,fireCd:0,speed:isBot?128:165,bot:!!isBot,
+    aiT:0,strafe:1,strafeT:0,walkPh:Math.random()*6};
+}
+function startMatch(){
+  G.scoreYou=0;G.scoreBot=0;G.round=1;G.sudden=false;
+  G.bullets=[];G.pickups=[];G.parts=[];G.dmgNums=[];
+  $("endscreen").classList.remove("show");
+  show("game");resize();
+  startRound(false);
+  G.running=true;
+  banner("ROUND 1","",900);
+  sfx.round();
+}
+function startRound(sudden){
+  G.sudden=sudden;
+  G.roundT=sudden?60:45;G.phase="fight";G.roundEndT=0;
+  G.bullets=[];G.pickups=[];G.spawnT=5;
+  const ps=freeSpot(50),bs=freeSpot(50);
+  G.p=mkFighter(ps.x,ps.y,false);
+  G.b=mkFighter(bs.x,bs.y,true);
+  G.b.aiT=1.2; // bot reaction delay so the player can position
+  if(sudden){ /* no healing: keep damage from previous round end state */
+    G.p.hp=60;G.b.hp=60;
+    $("round-label").textContent="⚠ SUDDEN DEATH";
+    $("round-label").classList.add("sd");$("timer").classList.add("sd");
+  }else{
+    $("round-label").textContent="ROUND "+G.round;
+    $("round-label").classList.remove("sd");$("timer").classList.remove("sd");
+  }
+  updateHUD();
+}
+function fmtT(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function updateHUD(){
+  if(!G.p)return;
+  $("hp-you").style.width=G.p.hp+"%";$("hp-bot").style.width=G.b.hp+"%";
+  $("hp-you-num").textContent=Math.ceil(G.p.hp);$("hp-bot-num").textContent=Math.ceil(G.b.hp);
+  $("timer").textContent=fmtT(G.roundT);
+  $("score").textContent=`YOU ${G.scoreYou} — ${G.scoreBot} BOT`;
+  $("ammo").textContent=G.p.reloading?"RELOADING…":`${G.p.mag} / ${G.p.reserve}`;
+  $("ammo").classList.toggle("low",G.p.mag===0);
+  const needAmmo=G.p.mag===0&&G.p.reserve===0;
+  $("prompt").textContent=needAmmo?"⚠ SCAN THE FLOOR FOR AMMO — GRAB A YELLOW CRATE!":"";
+}
+let bannerTO=null;
+function banner(txt,cls,ms){
+  const b=$("banner");b.textContent=txt;b.className="show "+(cls||"");
+  clearTimeout(bannerTO);bannerTO=setTimeout(()=>b.classList.remove("show"),ms||1200);
+}
+
+/* ---------- combat ---------- */
+function fire(f){
+  if(!G.running||G.phase!=="fight")return;
+  if(f.reloading||f.fireCd>0)return;
+  if(f.mag<=0){sfx.dry();if(f===G.p){if(f.reserve>0)doReload(f);else spawnPickupNear(f);}return;}
+  f.mag--;f.fireCd=.16;
+  const spread=(f.bot?rand(-.09,.09):rand(-.02,.02));
+  const a=f.angle+spread,sp=900;
+  G.bullets.push({x:f.x+Math.cos(f.angle)*22,y:f.y+Math.sin(f.angle)*22,
+    vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,from:f.bot?"bot":"you",dmg:f.bot?rand(7,11):rand(12,18),life:.9});
+  // muzzle flash
+  G.parts.push({x:f.x+Math.cos(f.angle)*26,y:f.y+Math.sin(f.angle)*26,life:.06,max:.06,kind:"flash",c:skin().tracer});
+  if(f.bot)sfx.eshoot();else sfx.shoot();
+  if(f===G.p)updateHUD();
+}
+function doReload(f){
+  if(f.reloading||f.reserve<=0||f.mag>=17)return;
+  f.reloading=true;f.reloadT=1.2;
+  if(f===G.p){sfx.reload();updateHUD();}
+}
+function finishReload(f){
+  const need=17-f.mag,take=Math.min(need,f.reserve);
+  f.mag+=take;f.reserve-=take;f.reloading=false;
+  if(f===G.p)updateHUD();
+}
+function spawnPickup(x,y){
+  G.pickups.push({x,y,amt:34,ph:Math.random()*6});
+}
+function spawnPickupNear(f){
+  if(G.pickups.length>=3)return;
+  const p=freeSpot(60);spawnPickup(p.x,p.y);
+}
+function damage(target,amt,fromBot){
+  target.hp=Math.max(0,target.hp-amt);
+  G.dmgNums.push({x:target.x+rand(-14,14),y:target.y-22,txt:"-"+Math.round(amt),life:.8,c:fromBot?"#f87171":"#fde047"});
+  if(target===G.p)sfx.hurt();else sfx.hit();
+  updateHUD();
+  if(target.hp<=0)endRound(target.bot?"you":"bot");
+}
+function endRound(winner){
+  if(G.phase!=="fight")return;
+  G.phase="over";G.roundEndT=1.6;G.bullets=[];
+  if(winner==="you"){
+    G.scoreYou++;save.kills++;save.streak++;save.best=Math.max(save.best,save.streak);
+    save.coins+=25;persist();sfx.coin();
+    banner("ROUND WON","+25 COINS",1500);
+  }else{
+    G.scoreBot++;save.streak=0;persist();
+    banner("ROUND LOST","",1500);sfx.lose();
+  }
+  updateHUD();
+}
+function endMatch(won){
+  G.running=false;G.phase="done";
+  let coins=won?100:20;
+  save.coins+=coins;
+  if(won){save.wins++;}else{save.streak=0;}
+  persist();
+  $("end-title").textContent=won?"VICTORY":"DEFEAT";
+  $("end-title").className=won?"win":"lose";
+  $("end-sub").textContent=won?"You out-dueled VIPER-BOT. The arena is yours.":"VIPER-BOT took this one. Reload and run it back.";
+  $("end-coins").textContent="+"+coins+" COINS  •  BALANCE "+save.coins+" C";
+  $("end-stats").innerHTML=`<div><b>${G.scoreYou}–${G.scoreBot}</b>ROUNDS</div><div><b>${save.kills}</b>TOTAL KILLS</div><div><b>${save.wins}</b>WINS</div>`;
+  $("endscreen").classList.add("show");
+  if(won)sfx.win();else sfx.lose();
+  renderShowcase();
+}
+
+/* ---------- bot AI ---------- */
+function botThink(dt){
+  const b=G.b,p=G.p;if(!b||!p)return;
+  b.aiT-=dt;b.strafeT-=dt;
+  if(b.strafeT<=0){b.strafe=Math.random()<.5?-1:1;b.strafeT=rand(.7,1.6);}
+  const d=dist(b.x,b.y,p.x,p.y);
+  const los=!losBlocked(b.x,b.y,p.x,p.y)&&d<560;
+  const wantAngle=Math.atan2(p.y-b.y,p.x-b.x);
+  // aim with error, worse at range
+  const err=clamp(d/700,.05,.18);
+  b.angle=wantAngle+Math.sin(performance.now()/300)*err;
+  if(b.reloading){return;}
+  if(b.mag===0){if(b.reserve>0)doReload(b);else{/* go fetch ammo */}}
+  let mx=0,my=0;
+  // ammo fetch
+  if((b.mag===0&&b.reserve===0)||(b.reserve<17&&G.pickups.length)){
+    const pk=G.pickups[0];
+    if(pk){const a=Math.atan2(pk.y-b.y,pk.x-b.x);mx=Math.cos(a);my=Math.sin(a);}
+  }else if(los){
+    if(d>300){mx=Math.cos(wantAngle);my=Math.sin(wantAngle);}      // close in
+    else if(d<130){mx=-Math.cos(wantAngle);my=-Math.sin(wantAngle);} // back off
+    // strafe
+    mx+=Math.cos(wantAngle+Math.PI/2)*b.strafe*.8;
+    my+=Math.sin(wantAngle+Math.PI/2)*b.strafe*.8;
+    if(b.aiT<=0){
+      fire(b);
+      b.aiT=b.mag>0?rand(.45,.85):0;
+      if(Math.random()<.25)b.aiT+=rand(.3,.6); // burst pause
+    }
+  }else{
+    // no line of sight: push toward player
+    mx=Math.cos(wantAngle);my=Math.sin(wantAngle);
+  }
+  const m=Math.hypot(mx,my);
+  if(m>0){mx/=m;my/=m;moveFighter(b,mx*b.speed*dt,my*b.speed*dt);}
+}
+function moveFighter(f,dx,dy){
+  const nx=f.x+dx;
+  if(!rectHit(nx,f.y,f.r)&&nx>f.r&&nx<W-f.r)f.x=nx;
+  const ny=f.y+dy;
+  if(!rectHit(f.x,ny,f.r)&&ny>f.r&&ny<H-f.r)f.y=ny;
+}
+
+/* ---------- main loop ---------- */
+let lastT=0;
+function loop(t){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
+  if(!G.running||!G.p){draw();return;}
+  if(G.phase==="fight"){
+    G.roundT-=dt;
+    if(G.roundT<=0){
+      // time up: higher HP takes the round; exact tie = draw, replay round
+      if(G.p.hp===G.b.hp){G.roundT=15;banner("DRAW — OVERTIME","",1000);}
+      else endRound(G.p.hp>G.b.hp?"you":"bot");
+    }
+    // player movement (joystick / WASD)
+    let mx=G.joy.x,my=G.joy.y;
+    if(G.keys["w"]||G.keys["arrowup"])my-=1;
+    if(G.keys["s"]||G.keys["arrowdown"])my+=1;
+    if(G.keys["a"]||G.keys["arrowleft"])mx-=1;
+    if(G.keys["d"]||G.keys["arrowright"])mx+=1;
+    const m=Math.hypot(mx,my);
+    if(m>1){mx/=m;my/=m;}
+    if(m>0){moveFighter(G.p,mx*G.p.speed*dt,my*G.p.speed*dt);G.p.walkPh+=dt*10;}
+    // firing (hold)
+    if(G.firing)fire(G.p);
+    // reload timers
+    [G.p,G.b].forEach(f=>{
+      if(f.reloading){f.reloadT-=dt;if(f.reloadT<=0)finishReload(f);}
+      f.fireCd=Math.max(0,f.fireCd-dt);
+    });
+    botThink(dt);
+    // ammo spawns
+    G.spawnT-=dt;
+    if(G.spawnT<=0){if(G.pickups.length<3){const s=freeSpot(50);spawnPickup(s.x,s.y);}G.spawnT=rand(7,11);}
+    // pickups
+    for(let i=G.pickups.length-1;i>=0;i--){
+      const pk=G.pickups[i];
+      if(dist(G.p.x,G.p.y,pk.x,pk.y)<30){G.p.reserve+=pk.amt;G.pickups.splice(i,1);sfx.pickup();
+        G.dmgNums.push({x:G.p.x,y:G.p.y-24,txt:"+34 AMMO",life:.9,c:"#4ade80"});updateHUD();continue;}
+      if(dist(G.b.x,G.b.y,pk.x,pk.y)<30){G.b.reserve+=pk.amt;G.pickups.splice(i,1);}
+    }
+    // bullets
+    for(let i=G.bullets.length-1;i>=0;i--){
+      const bl=G.bullets[i];
+      bl.x+=bl.vx*dt;bl.y+=bl.vy*dt;bl.life-=dt;
+      let dead=bl.life<=0||bl.x<0||bl.x>W||bl.y<0||bl.y>H||bulletBlocked(bl.x,bl.y);
+      if(!dead){
+        const tgt=bl.from==="you"?G.b:G.p;
+        if(dist(bl.x,bl.y,tgt.x,tgt.y)<tgt.r+4){damage(tgt,bl.dmg,bl.from==="bot");dead=true;
+          for(let k=0;k<6;k++)G.parts.push({x:bl.x,y:bl.y,vx:rand(-90,90),vy:rand(-90,90),life:.3,max:.3,kind:"spark",c:"#fca5a5"});}
+      }
+      if(dead)G.bullets.splice(i,1);
+    }
+    updateHUD();
+  }else if(G.phase==="over"){
+    G.roundEndT-=dt;
+    if(G.roundEndT<=0){
+      const WIN=3;
+      if(G.scoreYou>=WIN){endMatch(true);}
+      else if(G.scoreBot>=WIN){endMatch(false);}
+      else if(G.scoreYou===2&&G.scoreBot===2){G.round++;startRound(true);banner("⚠ SUDDEN DEATH","gold",1600);sfx.round();}
+      else{G.round++;startRound(false);banner("ROUND "+G.round,"",1100);sfx.round();}
+    }
+  }
+  // particles / damage numbers
+  G.parts=G.parts.filter(pt=>{pt.life-=dt;if(pt.vx!==undefined){pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;}return pt.life>0;});
+  G.dmgNums=G.dmgNums.filter(d=>{d.life-=dt;d.y-=34*dt;return d.life>0;});
+  draw();
+}
+requestAnimationFrame(loop);
+
+/* ---------- drawing ---------- */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // floor
+  ctx.fillStyle="#0d1f33";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(148,163,184,.10)";ctx.lineWidth=1;
+  const gs=44;
+  for(let x=0;x<W;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // hazard border
+  ctx.strokeStyle="#facc15";ctx.lineWidth=4;ctx.setLineDash([14,10]);
+  ctx.strokeRect(4,4,W-8,H-8);ctx.setLineDash([]);
+  // obstacles
+  for(const o of obstacles){
+    if(o.t==="shelfY"||o.t==="shelfB"){
+      ctx.fillStyle=o.t==="shelfY"?"#b45309":"#1e40af";
+      ctx.fillRect(o.x,o.y,o.w,o.h);
+      ctx.fillStyle=o.t==="shelfY"?"#f59e0b":"#3b82f6";
+      ctx.fillRect(o.x+3,o.y+3,o.w-6,o.h-6);
+      ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=2;
+      for(let i=1;i<4;i++){const y=o.y+o.h*i/4;ctx.beginPath();ctx.moveTo(o.x+3,y);ctx.lineTo(o.x+o.w-3,y);ctx.stroke();}
+      ctx.fillStyle="rgba(255,255,255,.25)";
+      ctx.fillRect(o.x+6,o.y+5,10,5);ctx.fillRect(o.x+o.w/2,o.y+5,14,5);ctx.fillRect(o.x+o.w-20,o.y+5,10,5);
+    }else if(o.t==="crate"){
+      ctx.fillStyle="#7c4a21";ctx.fillRect(o.x,o.y,o.w,o.h);
+      ctx.fillStyle="#a16207";ctx.fillRect(o.x+4,o.y+4,o.w-8,o.h-8);
+      ctx.strokeStyle="#451a03";ctx.lineWidth=3;
+      ctx.strokeRect(o.x+4,o.y+4,o.w-8,o.h-8);
+      ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(o.x+o.w,o.y+o.h);ctx.moveTo(o.x+o.w,o.y);ctx.lineTo(o.x,o.y+o.h);ctx.stroke();
+    }else{ // sacks
+      ctx.fillStyle="#c9a86a";
+      ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/2,o.h/2,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#a98a52";
+      ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/3,o.h/3,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="#6b5322";ctx.lineWidth=2;
+      ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/2,o.h/2,0,0,Math.PI*2);ctx.stroke();
+    }
+  }
+  // ammo pickups
+  for(const pk of G.pickups){
+    const bob=Math.sin(performance.now()/300+pk.ph)*3;
+    ctx.save();ctx.translate(pk.x,pk.y+bob);
+    ctx.fillStyle="rgba(250,204,21,.25)";ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#facc15";ctx.fillRect(-11,-8,22,16);
+    ctx.fillStyle="#78350f";ctx.fillRect(-11,-8,22,5);
+    ctx.fillStyle="#111827";ctx.font="900 10px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("AMMO",0,2);ctx.restore();
+  }
+  // aim line (player, subtle)
+  if(G.p&&G.running&&G.phase==="fight"){
+    ctx.strokeStyle="rgba(34,211,238,.28)";ctx.lineWidth=1.5;ctx.setLineDash([6,8]);
+    ctx.beginPath();ctx.moveTo(G.p.x,G.p.y);
+    ctx.lineTo(G.p.x+Math.cos(G.p.angle)*70,G.p.y+Math.sin(G.p.angle)*70);ctx.stroke();ctx.setLineDash([]);
+  }
+  // bullets
+  for(const bl of G.bullets){
+    ctx.strokeStyle=bl.from==="you"?skin().tracer:"#f87171";ctx.lineWidth=3;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(bl.x-bl.vx*.016,bl.y-bl.vy*.016);ctx.lineTo(bl.x,bl.y);ctx.stroke();
+  }
+  // fighters
+  if(G.p)drawFighter(G.p,"#22d3ee","YOU",false);
+  if(G.b)drawFighter(G.b,"#ef4444","BOT",true);
+  // particles
+  for(const pt of G.parts){
+    const a=clamp(pt.life/pt.max,0,1);
+    if(pt.kind==="flash"){ctx.fillStyle=pt.c;ctx.globalAlpha=a;
+      ctx.beginPath();ctx.arc(pt.x,pt.y,10*a+4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+    else{ctx.fillStyle=pt.c;ctx.globalAlpha=a;ctx.fillRect(pt.x-2,pt.y-2,4,4);ctx.globalAlpha=1;}
+  }
+  // damage numbers
+  ctx.font="900 15px Arial";ctx.textAlign="center";
+  for(const d of G.dmgNums){
+    ctx.globalAlpha=clamp(d.life/.8,0,1);
+    ctx.fillStyle=d.c;ctx.fillText(d.txt,d.x,d.y);ctx.globalAlpha=1;
+  }
+  // sudden death vignette
+  if(G.sudden&&G.phase==="fight"){
+    const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)/3,W/2,H/2,Math.max(W,H)/1.4);
+    g.addColorStop(0,"rgba(239,68,68,0)");g.addColorStop(1,"rgba(239,68,68,.28)");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  }
+}
+function drawFighter(f,color,label,isBot){
+  ctx.save();ctx.translate(f.x,f.y);
+  // shadow
+  ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(0,3,16,12,0,0,Math.PI*2);ctx.fill();
+  // body
+  ctx.fillStyle=isBot?"#3f1d1d":"#0e2a3f";
+  ctx.strokeStyle=color;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.arc(0,0,f.r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // inner
+  ctx.fillStyle=isBot?"#7f1d1d":"#155e75";
+  ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fill();
+  // gun
+  ctx.rotate(f.angle);
+  ctx.fillStyle=isBot?"#991b1b":skin().body;
+  ctx.fillRect(8,-3.5,20,7);
+  ctx.fillStyle=color;ctx.fillRect(24,-2,6,4);
+  ctx.rotate(-f.angle);
+  // reload ring
+  if(f.reloading){
+    ctx.strokeStyle="#facc15";ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(0,0,21,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-f.reloadT/1.2));ctx.stroke();
+  }
+  // label
+  ctx.font="800 10px Arial";ctx.textAlign="center";
+  ctx.fillStyle=color;ctx.fillText(label,0,-f.r-8);
+  ctx.restore();
+}
+
+/* ---------- input: touch joystick + aim drag + buttons ---------- */
+const joyEl=$("joystick"),stickEl=$("stick");
+let joyId=null,joyCx=0,joyCy=0;
+function joyPos(e){const r=joyEl.getBoundingClientRect();return{cx:r.left+r.width/2,cy:r.top+r.height/2,R:r.width/2};}
+joyEl.addEventListener("pointerdown",e=>{
+  e.preventDefault();joyId=e.pointerId;const p=joyPos();joyCx=p.cx;joyCy=p.cy;
+  joyEl.setPointerCapture(e.pointerId);moveJoy(e);
+});
+joyEl.addEventListener("pointermove",e=>{if(e.pointerId===joyId)moveJoy(e);});
+function endJoy(e){if(e.pointerId===joyId){joyId=null;G.joy={x:0,y:0};stickEl.style.transform="translate(0,0)";}}
+joyEl.addEventListener("pointerup",endJoy);joyEl.addEventListener("pointercancel",endJoy);
+function moveJoy(e){
+  const p=joyPos(e),dx=e.clientX-p.cx,dy=e.clientY-p.cy,d=Math.hypot(dx,dy),max=p.R-8;
+  const cl=d>max?max/d:1;
+  const x=dx*cl/max,y=dy*cl/max;
+  G.joy={x,y};
+  stickEl.style.transform=`translate(${dx*cl}px,${dy*cl}px)`;
+}
+// aim: drag anywhere on canvas (right side), sets player aim toward touch
+let aimId=null;
+cv.addEventListener("pointerdown",e=>{
+  e.preventDefault();ac();
+  if(!G.p||!G.running)return;
+  aimId=e.pointerId;cv.setPointerCapture(e.pointerId);setAim(e);
+});
+cv.addEventListener("pointermove",e=>{if(e.pointerId===aimId)setAim(e);});
+function setAim(e){
+  const r=cv.getBoundingClientRect();
+  const x=e.clientX-r.left,y=e.clientY-r.top;
+  G.p.angle=Math.atan2(y-G.p.y,x-G.p.x);
+  G.aimTouch={x,y};
+}
+cv.addEventListener("pointerup",e=>{if(e.pointerId===aimId)aimId=null;});
+cv.addEventListener("pointercancel",e=>{if(e.pointerId===aimId)aimId=null;});
+// desktop mouse aim
+cv.addEventListener("mousemove",e=>{
+  if(e.pointerType!=="mouse"||!G.p||!G.running)return;
+  const r=cv.getBoundingClientRect();
+  G.p.angle=Math.atan2(e.clientY-r.top-G.p.y,e.clientX-r.left-G.p.x);
+});
+cv.addEventListener("mousedown",e=>{
+  if(e.pointerType==="mouse"&&G.p&&G.running){G.firing=true;ac();}
+});
+window.addEventListener("mouseup",()=>{G.firing=false;});
+// fire + reload buttons
+const fb=$("firebtn"),rb=$("reloadbtn");
+fb.addEventListener("pointerdown",e=>{e.preventDefault();ac();G.firing=true;fb.setPointerCapture(e.pointerId);});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>fb.addEventListener(ev,()=>{G.firing=false;}));
+rb.addEventListener("pointerdown",e=>{e.preventDefault();if(G.p)doReload(G.p);});
+// keyboard
+window.addEventListener("keydown",e=>{
+  G.keys[e.key.toLowerCase()]=true;
+  if(e.key.toLowerCase()==="r"&&G.p)doReload(G.p);
+  if(e.key===" "){e.preventDefault();G.firing=true;}
+});
+window.addEventListener("keyup",e=>{
+  G.keys[e.key.toLowerCase()]=false;
+  if(e.key===" ")G.firing=false;
+});
+
+/* ---------- buttons ---------- */
+$("btn-play").onclick=()=>{ac();sfx.click();startMatch();};
+$("btn-rematch").onclick=()=>{sfx.click();startMatch();};
+$("btn-lobby").onclick=()=>{G.running=false;sfx.click();show("lobby");};
+
+renderShowcase();
+
+</script>
+</body>
+</html>
