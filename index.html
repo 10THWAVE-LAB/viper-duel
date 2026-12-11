@@ -168,6 +168,65 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
 #end-coins{font-size:22px;font-weight:900;color:var(--yel);margin:14px 0 6px}
 .endstats{display:flex;justify-content:center;gap:18px;margin:8px 0 18px;font-size:13px;color:var(--mut)}
 .endstats b{display:block;color:var(--txt);font-size:18px}
+/* ---------- camera mode ---------- */
+#camera{background:#000}
+#camvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#camfallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#081828,#04101c);padding:24px;text-align:center;z-index:3}
+#camfallback.show{display:flex}
+#camfallback h3{font-size:20px;margin-bottom:8px}
+#camfallback p{color:var(--mut);font-size:13px;line-height:1.6}
+#camhud{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;
+  background:linear-gradient(180deg,rgba(0,0,0,.65),transparent);z-index:4;pointer-events:none}
+#camhud .camrow{display:flex;align-items:center;gap:8px}
+#camhp{flex:1;height:12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden}
+#camhp .hpfill{height:100%;background:linear-gradient(90deg,#22c55e,#4ade80)}
+#camhp.bot .hpfill{background:linear-gradient(90deg,#ef4444,#f87171)}
+#camhp-label{font-size:11px;font-weight:900;letter-spacing:1px;text-shadow:0 1px 3px #000}
+#camstats{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;font-weight:900;
+  text-shadow:0 1px 4px #000;font-variant-numeric:tabular-nums}
+#camstats .sd{color:#f87171}
+#camcross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:4;pointer-events:none}
+#camcross::before,#camcross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.9)}
+#camcross::before{left:50%;top:0;width:2px;height:100%;margin-left:-1px}
+#camcross::after{top:50%;left:0;height:2px;width:100%;margin-top:-1px}
+#camcross .ring{position:absolute;inset:6px;border:2px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 8px rgba(0,0,0,.7)}
+#cambot{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:3;display:none;
+  align-items:center;justify-content:center;pointer-events:none;transition:left .12s linear,top .12s linear}
+#cambot.show{display:flex}
+#cambot .botbody{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7f1d1d,#450a0a);
+  border:3px solid #ef4444;display:flex;align-items:center;justify-content:center;font-size:34px;
+  box-shadow:0 0 22px rgba(239,68,68,.7)}
+#cambot .botlabel{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;
+  letter-spacing:1px;color:#fff;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:999px;white-space:nowrap}
+#cambot .bothp{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);width:64px;height:7px;
+  background:rgba(0,0,0,.6);border-radius:999px;overflow:hidden}
+#cambot .bothp i{display:block;height:100%;background:#ef4444}
+#camhit{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:26px;font-weight:900;
+  color:#fde047;text-shadow:0 2px 8px #000;opacity:0;z-index:5;pointer-events:none}
+#camhit.show{opacity:1}
+#camdmg{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(239,68,68,.55) 100%);
+  opacity:0;z-index:4;pointer-events:none;transition:opacity .15s}
+#camdmg.show{opacity:1}
+#camfire{position:absolute;right:16px;bottom:calc(26px + env(safe-area-inset-bottom,0px));width:88px;height:88px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fca5a5,#dc2626 65%);border:3px solid #7f1d1d;color:#fff;font-weight:900;
+  font-size:16px;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 6px 18px rgba(220,38,38,.45)}
+#camfire:active{transform:scale(.92)}
+#camreload{position:absolute;right:118px;bottom:calc(30px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;
+  background:rgba(6,18,31,.8);border:2px solid var(--yel);color:var(--yel);font-size:24px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;z-index:6}
+#camreload:active{transform:scale(.9)}
+#cam-exit{position:absolute;left:12px;bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:6;
+  background:rgba(6,18,31,.85);border:1px solid var(--line);border-radius:999px;padding:10px 14px;
+  font-size:13px;font-weight:800;letter-spacing:1px}
+#camhint{position:absolute;left:50%;bottom:calc(124px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  font-size:11px;letter-spacing:1px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.55);
+  padding:6px 10px;border-radius:999px;z-index:4;pointer-events:none;white-space:nowrap}
+#camend{position:absolute;inset:0;background:rgba(4,12,22,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+#camend.show{display:flex}
+#cam-toggle{position:absolute;left:14px;top:10px;font-size:11px;letter-spacing:1px;font-weight:800;
+  background:rgba(6,18,31,.75);border:1px solid var(--cyan);color:var(--cyan);padding:7px 10px;
+  border-radius:999px;z-index:7}
 </style>
 </head>
 <body>
@@ -198,6 +257,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
 
     <div class="lobby-btns">
       <button class="btn btn-play" id="btn-play">▶&nbsp; PLAY DUEL</button>
+      <button class="btn btn-cyan" id="btn-cam">📷&nbsp; CAMERA MODE — VR STYLE</button>
       <div class="btnrow">
         <button class="btn btn-ghost" id="btn-shop">🛒 BUY SKINS</button>
         <button class="btn btn-ghost" id="btn-trade">⇄ TRADE</button>
@@ -284,6 +344,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
       <div id="firebtn">FIRE</div>
       <div id="reloadbtn">⟳</div>
       <div id="aimhint">DRAG RIGHT SIDE TO AIM</div>
+      <button id="cam-toggle">📷 CAMERA</button>
     </div>
     <div id="endscreen">
       <div class="endcard">
@@ -293,6 +354,45 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
         <div class="endstats" id="end-stats"></div>
         <button class="btn btn-play" id="btn-rematch">↻ REMATCH</button>
         <button class="btn btn-ghost" id="btn-lobby" style="margin-top:10px">LOBBY</button>
+      </div>
+    </div>
+  </section>
+  <!-- ============ CAMERA MODE ============ -->
+  <section id="camera" class="screen" style="overflow:hidden">
+    <video id="camvideo" autoplay playsinline muted></video>
+    <div id="camfallback">
+      <div>
+        <h3 id="camfb-title">Camera unavailable</h3>
+        <p id="camfb-text">We couldn't open your camera.</p>
+        <button class="btn btn-cyan" id="btn-cam-allow" style="margin-top:16px">📷 ALLOW CAMERA</button>
+        <button class="btn btn-play" id="btn-cam-normal" style="margin-top:10px">PLAY NORMAL MODE</button>
+        <button class="btn btn-ghost" id="btn-cam-back" style="margin-top:10px">BACK TO LOBBY</button>
+      </div>
+    </div>
+    <div id="camhud" style="display:none">
+      <div class="camrow">
+        <span id="camhp-label">YOU</span>
+        <div id="camhp"><div class="hpfill" id="camhp-you" style="width:100%"></div></div>
+        <span id="camhp-label">BOT</span>
+        <div id="camhp" class="bot"><div class="hpfill" id="camhp-bot" style="width:100%"></div></div>
+      </div>
+      <div id="camstats"><span id="cam-timer">0:45</span><span id="cam-ammo">17 / 51</span><span id="cam-score">YOU 0 — 0 BOT</span></div>
+    </div>
+    <div id="camcross" style="display:none"><div class="ring"></div></div>
+    <div id="cambot"><div class="botlabel">VIPER-BOT</div><div class="botbody">🤖</div><div class="bothp"><i id="cambot-hp" style="width:100%"></i></div></div>
+    <div id="camhit"></div>
+    <div id="camdmg"></div>
+    <div id="camhint" style="display:none">TILT YOUR PHONE TO LOOK AROUND · TAP FIRE TO SHOOT</div>
+    <button id="camfire" style="display:none">FIRE</button>
+    <button id="camreload" style="display:none">⟳</button>
+    <button id="cam-exit" style="display:none">✕ EXIT</button>
+    <div id="camend">
+      <div class="endcard">
+        <div id="camend-title">VICTORY</div>
+        <div id="camend-sub">You out-dueled VIPER-BOT</div>
+        <div id="camend-coins">+100 COINS</div>
+        <button class="btn btn-play" id="btn-cam-again">↻ PLAY AGAIN</button>
+        <button class="btn btn-ghost" id="btn-cam-lobby" style="margin-top:10px">LOBBY</button>
       </div>
     </div>
   </section>
@@ -955,6 +1055,193 @@ window.addEventListener("keyup",e=>{
 $("btn-play").onclick=()=>{ac();sfx.click();startMatch();};
 $("btn-rematch").onclick=()=>{sfx.click();startMatch();};
 $("btn-lobby").onclick=()=>{G.running=false;sfx.click();show("lobby");};
+
+/* ================= CAMERA MODE (VR-style: rear camera arena) ================= */
+const CAM={stream:null,active:false,viewYaw:0,viewPitch:0,botYaw:0,botPitch:0,
+  hpYou:100,hpBot:100,mag:17,reserve:51,timer:45,lastBotShot:0,raf:0,lastT:0,
+  gyro:false,dragging:false,dragX:0,dragY:0,baseGamma:null,baseBeta:null,ended:false};
+const camVideo=$("camvideo");
+function camIsDesktop(){return !("ontouchstart" in window)&&!navigator.maxTouchPoints;}
+function camShowFallback(title,text,showAllow){
+  $("camfb-title").textContent=title;
+  $("camfb-text").textContent=text;
+  $("btn-cam-allow").style.display=showAllow?"block":"none";
+  $("camfallback").classList.add("show");
+}
+function camExplain(){
+  show("camera");
+  $("camhud").style.display="none";$("camcross").style.display="none";
+  $("camfire").style.display="none";$("camreload").style.display="none";
+  $("cam-exit").style.display="none";$("camhint").style.display="none";
+  $("cambot").classList.remove("show");$("camend").classList.remove("show");
+  if(camIsDesktop()){
+    camShowFallback("📱 Phone only",
+      "Camera Mode needs a phone with a rear camera and motion sensors. On a laptop or desktop, play Normal Mode instead — same duel, same skins.",false);
+  }else{
+    camShowFallback("📷 CAMERA MODE",
+      "Your rear camera becomes the arena — turn your phone around and VIPER-BOT appears in your room, VR-style. Your video stays on your device: nothing is recorded, saved or uploaded. We also use your phone's motion sensors to aim. Tap ALLOW CAMERA to start.",true);
+  }
+}
+async function camStart(){
+  $("camfallback").classList.remove("show");
+  // iOS motion permission
+  try{
+    if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
+      const r=await DeviceOrientationEvent.requestPermission();
+      CAM.gyro=(r==="granted");
+    }else if("DeviceOrientationEvent" in window){CAM.gyro=true;}
+  }catch(e){CAM.gyro=false;}
+  let stream=null;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+  }catch(e){
+    try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}catch(e2){stream=null;}
+  }
+  if(!stream){
+    camShowFallback("Camera unavailable",
+      "We couldn't open your camera — permission was denied, or this browser/device has no camera. Check your browser's camera permission and try again, or play Normal Mode instead.",true);
+    return;
+  }
+  CAM.stream=stream;camVideo.srcObject=stream;
+  try{await camVideo.play();}catch(e){}
+  CAM.active=true;CAM.ended=false;
+  CAM.hpYou=100;CAM.hpBot=100;CAM.mag=17;CAM.reserve=51;CAM.timer=45;
+  CAM.viewYaw=0;CAM.viewPitch=0;CAM.botYaw=0;CAM.botPitch=0;CAM.lastBotShot=0;
+  CAM.baseGamma=null;CAM.baseBeta=null;
+  $("camhud").style.display="block";$("camcross").style.display="block";
+  $("camfire").style.display="flex";$("camreload").style.display="flex";
+  $("cam-exit").style.display="block";$("camhint").style.display="block";
+  $("cambot").classList.add("show");
+  camUpdateHUD();
+  window.addEventListener("deviceorientation",camGyro);
+  CAM.lastT=performance.now();
+  cancelAnimationFrame(CAM.raf);
+  CAM.raf=requestAnimationFrame(camLoop);
+  setTimeout(()=>{$("camhint").style.display="none";},6000);
+}
+function camGyro(e){
+  if(!CAM.active)return;
+  if(e.gamma==null)return;
+  if(CAM.baseGamma===null){CAM.baseGamma=e.gamma;CAM.baseBeta=e.beta||0;}
+  // tilt phone left/right = look around; tilt up/down = look up/down
+  const targetYaw=clamp((e.gamma-CAM.baseGamma)*2.2,-70,70);
+  const targetPitch=clamp(((e.beta||0)-CAM.baseBeta)*1.4,-35,35);
+  CAM.viewYaw+=(targetYaw-CAM.viewYaw)*.25;
+  CAM.viewPitch+=(targetPitch-CAM.viewPitch)*.25;
+}
+function camBotScreen(){
+  // bot world angle drifts; screen position = world - view
+  const dx=(CAM.botYaw-CAM.viewYaw)*1.15;
+  const dy=(CAM.botPitch-CAM.viewPitch)*1.15;
+  return{x:50+dx,y:50+dy,dx,dy,visible:Math.abs(dx)<52&&Math.abs(dy)<42};
+}
+function camUpdateHUD(){
+  $("camhp-you").style.width=CAM.hpYou+"%";
+  $("camhp-bot").style.width=CAM.hpBot+"%";
+  $("cam-timer").textContent=fmtT(CAM.timer);
+  $("cam-timer").classList.toggle("sd",CAM.timer<=10);
+  $("cam-ammo").textContent=CAM.mag===0&&CAM.reserve===0?"NO AMMO!":(CAM.mag+" / "+CAM.reserve);
+  $("cam-score").textContent="YOU "+Math.round(CAM.hpYou)+" — "+Math.round(CAM.hpBot)+" BOT";
+}
+function camLoop(t){
+  if(!CAM.active)return;
+  const dt=Math.min(.05,(t-CAM.lastT)/1000||0);CAM.lastT=t;
+  CAM.timer-=dt;
+  // bot drifts across the room
+  CAM.botYaw=Math.sin(t/1400)*42+Math.sin(t/520)*10;
+  CAM.botPitch=Math.sin(t/1900)*14;
+  const pos=camBotScreen();
+  const botEl=$("cambot");
+  botEl.style.left=pos.x+"%";botEl.style.top=pos.y+"%";
+  botEl.style.opacity=pos.visible?"1":".25";
+  $("cambot-hp").style.width=Math.max(0,CAM.hpBot)+"%";
+  // bot shoots back when on screen
+  if(pos.visible&&t-CAM.lastBotShot>rand(1600,2600)){
+    CAM.lastBotShot=t;
+    CAM.hpYou=Math.max(0,CAM.hpYou-rand(7,11));
+    sfx.hurt();
+    $("camdmg").classList.add("show");
+    setTimeout(()=>$("camdmg").classList.remove("show"),220);
+  }
+  camUpdateHUD();
+  if(CAM.timer<=0||CAM.hpYou<=0||CAM.hpBot<=0){camEnd(CAM.hpBot<=0||(CAM.timer<=0&&CAM.hpYou>CAM.hpBot));return;}
+  CAM.raf=requestAnimationFrame(camLoop);
+}
+function camEnd(won){
+  CAM.active=false;CAM.ended=true;
+  cancelAnimationFrame(CAM.raf);
+  window.removeEventListener("deviceorientation",camGyro);
+  const coins=won?100:20;
+  save.coins+=coins;
+  if(won){save.wins++;save.kills++;save.streak++;save.best=Math.max(save.best,save.streak);}else{save.streak=0;}
+  persist();
+  $("camend-title").textContent=won?"VICTORY":"DEFEAT";
+  $("camend-title").className=won?"win":"lose";
+  $("camend-sub").textContent=won?"You out-dueled VIPER-BOT — in your own room.":"VIPER-BOT took this one. Reload and run it back.";
+  $("camend-coins").textContent="+"+coins+" COINS  •  BALANCE "+save.coins+" C";
+  $("camend").classList.add("show");
+  if(won)sfx.win();else sfx.lose();
+  renderShowcase();
+}
+function camStop(){
+  CAM.active=false;
+  cancelAnimationFrame(CAM.raf);
+  window.removeEventListener("deviceorientation",camGyro);
+  if(CAM.stream){CAM.stream.getTracks().forEach(tr=>tr.stop());CAM.stream=null;}
+  camVideo.srcObject=null;
+  $("cambot").classList.remove("show");
+}
+function camFire(){
+  if(!CAM.active||CAM.ended)return;
+  ac();
+  if(CAM.mag<=0){
+    sfx.dry();
+    if(CAM.reserve>0){CAM.mag=Math.min(17,CAM.reserve);CAM.reserve-=CAM.mag;sfx.reload();}
+    camUpdateHUD();return;
+  }
+  CAM.mag--;sfx.shoot();
+  const pos=camBotScreen();
+  const hit=pos.visible&&Math.abs(pos.dx)<9&&Math.abs(pos.dy)<11;
+  const h=$("camhit");
+  if(hit){
+    const dmg=rand(12,18);
+    CAM.hpBot=Math.max(0,CAM.hpBot-dmg);
+    h.textContent="-"+Math.round(dmg);
+    h.classList.add("show");
+    setTimeout(()=>h.classList.remove("show"),450);
+    sfx.hit();
+  }else{
+    h.textContent="MISS";
+    h.style.color="#e8f2fb";
+    h.classList.add("show");
+    setTimeout(()=>{h.classList.remove("show");h.style.color="";},350);
+  }
+  camUpdateHUD();
+  if(CAM.hpBot<=0)camEnd(true);
+}
+$("btn-cam").onclick=()=>{ac();sfx.click();camExplain();};
+$("cam-toggle").onclick=()=>{G.running=false;sfx.click();camExplain();};
+$("btn-cam-allow").onclick=()=>{sfx.click();camStart();};
+$("btn-cam-normal").onclick=()=>{sfx.click();camStop();startMatch();};
+$("btn-cam-back").onclick=()=>{sfx.click();camStop();show("lobby");};
+$("btn-cam-again").onclick=()=>{sfx.click();camStop();camExplain();};
+$("btn-cam-lobby").onclick=()=>{sfx.click();camStop();show("lobby");};
+$("cam-exit").onclick=()=>{sfx.click();camStop();show("lobby");};
+$("camfire").addEventListener("pointerdown",e=>{e.preventDefault();camFire();});
+$("camreload").addEventListener("pointerdown",e=>{e.preventDefault();
+  if(CAM.active&&CAM.reserve>0&&CAM.mag<17){CAM.mag=Math.min(17,CAM.reserve);CAM.reserve-=Math.min(17,CAM.reserve);sfx.reload();camUpdateHUD();}
+});
+// drag to aim when no gyro (or as extra control)
+camVideo.addEventListener("pointerdown",e=>{CAM.dragging=true;CAM.dragX=e.clientX;CAM.dragY=e.clientY;});
+camVideo.addEventListener("pointermove",e=>{
+  if(!CAM.dragging)return;
+  CAM.viewYaw=clamp(CAM.viewYaw-(e.clientX-CAM.dragX)*.35,-70,70);
+  CAM.viewPitch=clamp(CAM.viewPitch+(e.clientY-CAM.dragY)*.35,-35,35);
+  CAM.dragX=e.clientX;CAM.dragY=e.clientY;
+});
+["pointerup","pointercancel"].forEach(ev=>camVideo.addEventListener(ev,()=>{CAM.dragging=false;}));
+
+renderShowcase();
 
 renderShowcase();
 
