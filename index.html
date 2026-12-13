@@ -313,13 +313,20 @@ table.stand tr.me{background:rgba(47,107,255,.25);font-weight:900}
 #lobby{background:linear-gradient(rgba(10,18,36,.55),rgba(10,18,36,.75)),url(assets/lobby.webp) center/cover}
 #training{background:url(assets/training.webp) center/cover}
 #armory,#store,#standings{background:linear-gradient(rgba(10,18,36,.82),rgba(10,18,36,.92)),url(assets/armory.webp) center/cover}
+
+.hot{position:absolute;z-index:20;background:transparent;border:none;cursor:pointer}
+#lobby{background:url(assets/lobby2.webp) center/cover}
+#armory{background:url(assets/armory2.webp) center/cover}
+#standings{background:url(assets/standings.webp) center/cover}
+#store{background:url(assets/store.webp) center/cover}
+#lobby>*:not(.hot),#armory>*:not(.hot),#standings>*:not(.hot),#store>*:not(.hot){opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="app">
 
   <!-- ============ LOBBY ============ -->
-  <section id="lobby" class="screen active">
+  <section id="lobby" class="screen active"><button class="hot" style="left:28%;top:2%;width:12%;height:9%" onclick="show('lobby')"></button><button class="hot" style="left:41%;top:2%;width:12%;height:9%" onclick="renderGuns();show('armory')"></button><button class="hot" style="left:51%;top:2%;width:12%;height:9%" onclick="renderStandings();show('standings')"></button><button class="hot" style="left:63%;top:2%;width:10%;height:9%" onclick="renderGuns();show('store')"></button><button class="hot" style="left:54%;top:82%;width:19%;height:10%" onclick="startMatch()"></button><button class="hot" style="left:75%;top:82%;width:19%;height:10%" onclick="camExplain()"></button><button class="hot" style="left:54%;top:73%;width:40%;height:8%" onclick="startTraining()"></button>
     <div class="topbar">
       <div class="logo">VIPER<b>DUEL</b><small>PISTOL ARENA</small></div>
       <div class="coins"><span class="c">C</span><span id="coin-lobby">0</span></div>
@@ -359,9 +366,9 @@ table.stand tr.me{background:rgba(47,107,255,.25);font-weight:900}
   </section>
 
 
-  <section id="armory" class="screen"><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>ARMORY</h2></div><div class="gungrid" id="armory-grid"></div></section>
-  <section id="standings" class="screen"><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>STANDINGS</h2></div><div id="standings-body"></div></section>
-  <section id="store" class="screen"><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>STORE</h2><div class="coins"><span class="c">C</span><span id="coin-store">0</span></div></div><div class="gungrid" id="store-grid"></div></section>
+  <section id="armory" class="screen"><button class="hot" style="left:28%;top:2%;width:12%;height:9%" onclick="show('lobby')"></button><button class="hot" style="left:40%;top:2%;width:12%;height:9%" onclick="show('armory')"></button><button class="hot" style="left:51%;top:2%;width:12%;height:9%" onclick="renderStandings();show('standings')"></button><button class="hot" style="left:62%;top:2%;width:12%;height:9%" onclick="renderGuns();show('store')"></button><button class="hot" style="left:2%;top:2%;width:8%;height:9%" onclick="show('lobby')"></button><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>ARMORY</h2></div><div class="gungrid" id="armory-grid"></div></section>
+  <section id="standings" class="screen"><button class="hot" style="left:8%;top:13%;width:20%;height:10%" onclick="show('lobby')"></button><button class="hot" style="left:29%;top:13%;width:20%;height:10%" onclick="renderGuns();show('armory')"></button><button class="hot" style="left:49%;top:13%;width:22%;height:10%" onclick="show('standings')"></button><button class="hot" style="left:70%;top:13%;width:20%;height:10%" onclick="renderGuns();show('store')"></button><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>STANDINGS</h2></div><div id="standings-body"></div></section>
+  <section id="store" class="screen"><button class="hot" style="left:3%;top:3%;width:13%;height:8%" onclick="show('lobby')"></button><button class="hot" style="left:17%;top:3%;width:13%;height:8%" onclick="renderGuns();show('armory')"></button><button class="hot" style="left:30%;top:3%;width:13%;height:8%" onclick="renderStandings();show('standings')"></button><button class="hot" style="left:43%;top:3%;width:13%;height:8%" onclick="show('store')"></button><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>STORE</h2><div class="coins"><span class="c">C</span><span id="coin-store">0</span></div></div><div class="gungrid" id="store-grid"></div></section>
 
   <section id="training" class="screen">
     <div class="range"></div>
