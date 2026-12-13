@@ -297,6 +297,18 @@ table.stand th{color:#aebdd6;letter-spacing:1px;font-size:12px}
 table.stand tr.me{background:rgba(47,107,255,.25);font-weight:900}
 .pagehead{display:flex;align-items:center;gap:16px;padding:14px 16px}
 .pagehead h2{letter-spacing:2px}
+
+#training{background:linear-gradient(180deg,#87a8c8 0%,#c8b48a 55%,#8a7a5c 56%,#6b5d45 100%);overflow:hidden;position:relative}
+#training .range{position:absolute;inset:auto 0 0 0;height:44%;background:repeating-linear-gradient(90deg,transparent 0 90px,rgba(0,0,0,.15) 90px 92px)}
+.target{position:absolute;width:74px;height:110px;cursor:pointer;transition:transform .15s;z-index:3}
+.target:active{transform:scale(.92)}
+.target .sil{width:100%;height:100%;background:#111827;clip-path:polygon(38% 0,62% 0,62% 14%,88% 22%,88% 100%,12% 100%,12% 22%,38% 14%);border:none;position:relative}
+.target .ring{position:absolute;left:50%;top:42%;width:34px;height:34px;margin:-17px;border:3px solid #ef4444;border-radius:50%}
+.target .ring::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;background:#ef4444;border-radius:50%}
+#trainhud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:14px 18px;z-index:5;
+  font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 2px 6px #000}
+#traingun{position:absolute;right:-10px;bottom:-14px;width:min(42vw,320px);z-index:4;pointer-events:none;filter:drop-shadow(-6px 10px 16px rgba(0,0,0,.8))}
+#traingun.recoil{animation:recoil .16s ease-out}
 </style>
 </head>
 <body>
@@ -325,7 +337,7 @@ table.stand tr.me{background:rgba(47,107,255,.25);font-weight:900}
 
     <div class="skinrow" id="skin-row"></div>
 
-    <div class="lobby-btns"><div class="modes"><span class="on">FREE FOR ALL</span><span>TEAMS</span><span>SOLO</span></div><div class="joinhost">
+    <div class="lobby-btns"><div class="modes"><span class="on">FREE FOR ALL</span><span>TEAMS</span><span>SOLO</span><span id="mode-training">TRAINING</span></div><div class="joinhost">
       <button class="btn btn-play" id="btn-play">JOIN</button>
       <button class="btn btn-cyan" id="btn-cam">HOST · CAMERA VR</button></div>
       <div class="btnrow">
@@ -346,6 +358,16 @@ table.stand tr.me{background:rgba(47,107,255,.25);font-weight:900}
   <section id="armory" class="screen"><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>ARMORY</h2></div><div class="gungrid" id="armory-grid"></div></section>
   <section id="standings" class="screen"><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>STANDINGS</h2></div><div id="standings-body"></div></section>
   <section id="store" class="screen"><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>STORE</h2><div class="coins"><span class="c">C</span><span id="coin-store">0</span></div></div><div class="gungrid" id="store-grid"></div></section>
+
+  <section id="training" class="screen">
+    <div class="range"></div>
+    <div id="trainhud"><span>🎯 TRAINING GROUND</span><span id="train-score">HITS 0</span><span id="train-time">0:30</span><button class="backbtn" onclick="stopTraining()">✕ EXIT</button></div>
+    <div id="targets"></div><div id="traingun"></div>
+    <div id="trainend" style="display:none;position:absolute;inset:0;z-index:9;background:rgba(4,12,22,.85);align-items:center;justify-content:center;text-align:center">
+      <div><h2 id="train-result" style="letter-spacing:2px"></h2><p id="train-sub" style="color:#aebdd6;margin:10px 0"></p>
+      <button class="btn btn-play" onclick="startTraining()">↻ TRAIN AGAIN</button>
+      <button class="btn btn-ghost" style="margin-top:10px" onclick="stopTraining()">LOBBY</button></div></div>
+  </section>
   <!-- ============ SHOP ============ -->
   <section id="shop" class="screen">
     <div class="topbar">
@@ -596,7 +618,7 @@ function show(id){
   if(id==="trade")renderTrade();
   renderShowcase();
 }
-document.getElementById("tab-armory").onclick=()=>{renderGuns();show("armory");};document.getElementById("tab-store").onclick=()=>{renderGuns();show("store");};document.getElementById("tab-standings").onclick=()=>{renderStandings();show("standings");};document.querySelectorAll(".modes span").forEach(m=>m.onclick=()=>{document.querySelectorAll(".modes span").forEach(x=>x.classList.remove("on"));m.classList.add("on");});$("btn-shop").onclick=()=>{sfx.click();show("shop");};
+document.getElementById("tab-armory").onclick=()=>{renderGuns();show("armory");};document.getElementById("tab-store").onclick=()=>{renderGuns();show("store");};document.getElementById("tab-standings").onclick=()=>{renderStandings();show("standings");};document.querySelectorAll(".modes span").forEach(m=>m.onclick=()=>{document.querySelectorAll(".modes span").forEach(x=>x.classList.remove("on"));m.classList.add("on");if(m.id==="mode-training")startTraining();});$("btn-shop").onclick=()=>{sfx.click();show("shop");};
 $("btn-trade").onclick=()=>{sfx.click();show("trade");};
 $("btn-shop-back").onclick=()=>{sfx.click();show("lobby");};
 $("btn-trade-back").onclick=()=>{sfx.click();show("lobby");};
@@ -1166,6 +1188,26 @@ function renderStandings(){const rows=[["RAZOR",42,38],["VIPER-BOT",35,30],["GHO
  .sort((a,b)=>b[1]-a[1]);
  $("standings-body").innerHTML=`<table class="stand"><tr><th>#</th><th>PLAYER</th><th>WINS</th><th>KILLS</th></tr>`+
  rows.map((r,i)=>`<tr class="${r[0]==='YOU'?'me':''}"><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")+"</table>";}
+
+let TRAIN={hits:0,shots:0,timer:30,raf:null,last:0};
+function spawnTarget(){const t=document.createElement("div");t.className="target";
+ t.innerHTML='<div class="sil"><div class="ring"></div></div>';
+ t.style.left=(6+Math.random()*80)+"%";t.style.top=(24+Math.random()*38)+"%";
+ const sc=.7+Math.random()*.7;t.style.transform=`scale(${sc})`;
+ t.onclick=()=>{TRAIN.hits++;TRAIN.shots++;sfx.shoot();sfx.hit();if(navigator.vibrate)navigator.vibrate(25);
+  const g=$("traingun");g.classList.remove("recoil");void g.offsetWidth;g.classList.add("recoil");
+  t.remove();spawnTarget();$("train-score").textContent="HITS "+TRAIN.hits;};
+ $("targets").appendChild(t);setTimeout(()=>{if(t.parentNode){t.remove();spawnTarget();}},2600);}
+function startTraining(){show("training");$("trainend").style.display="none";$("targets").innerHTML="";
+ $("traingun").innerHTML=$("povgun").innerHTML;TRAIN={hits:0,shots:0,timer:30,raf:null,last:performance.now()};
+ $("train-score").textContent="HITS 0";for(let i=0;i<4;i++)spawnTarget();
+ const loop=t=>{const dt=(t-TRAIN.last)/1000;TRAIN.last=t;TRAIN.timer-=dt;
+  $("train-time").textContent=fmtT(Math.max(0,TRAIN.timer));
+  if(TRAIN.timer<=0){const coins=TRAIN.hits*2;save.coins+=coins;persist();renderShowcase();
+   $("train-result").textContent=TRAIN.hits+" HITS";$("train-sub").textContent="+"+coins+" coins · Gun checked: "+(save.gun||"VIPER");
+   $("trainend").style.display="flex";return;}
+  TRAIN.raf=requestAnimationFrame(loop);};TRAIN.raf=requestAnimationFrame(loop);}
+function stopTraining(){cancelAnimationFrame(TRAIN.raf);show("lobby");}
 /* ================= CAMERA MODE (VR-style: rear camera arena) ================= */
 const CAM={stream:null,active:false,viewYaw:0,viewPitch:0,botYaw:0,botPitch:0,
   hpYou:100,hpBot:100,mag:17,reserve:51,timer:45,lastBotShot:0,raf:0,lastT:0,
