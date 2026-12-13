@@ -254,6 +254,33 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
 #cam-toggle{position:absolute;left:14px;top:10px;font-size:11px;letter-spacing:1px;font-weight:800;
   background:rgba(6,18,31,.75);border:1px solid var(--cyan);color:var(--cyan);padding:7px 10px;
   border-radius:999px;z-index:7}
+
+/* realistic lobby like reference */
+#lobby{background:radial-gradient(120% 90% at 50% 30%,#24365e 0%,#16233f 55%,#101a30 100%);position:relative;overflow:hidden}
+#lobby .topbar{background:transparent;border:none;align-items:flex-start}
+#lobby .logo{font-size:0}
+#lobby .logo::before{content:"⬢";font-size:34px;color:#f59e0b}
+#lobby .coins{background:#223354;border-radius:8px;padding:8px 14px;font-size:17px}
+.tabs{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:26px;z-index:5}
+.tabs span{font-weight:800;letter-spacing:1px;color:#aebdd6;font-size:15px;padding-bottom:8px;cursor:pointer}
+.tabs span.on{color:#fff;border-bottom:3px solid #fb923c}
+.tabs .free{background:#4ade80;color:#052e16;font-size:10px;padding:2px 8px;border-radius:3px;vertical-align:top}
+#lobby .showcase{background:transparent;border:none;box-shadow:none;margin-top:6px}
+#lobby .pistol-wrap{transform:scale(1.35);filter:drop-shadow(0 24px 28px rgba(0,0,0,.65))}
+#lobby .tag{background:#4ade80;color:#052e16;border-radius:3px;letter-spacing:2px}
+#lobby .gunname{font-size:44px;letter-spacing:2px;text-align:left}
+#lobby .statrow,#lobby .stars,#lobby .gunsub{display:none}
+#lobby .skinrow{justify-content:flex-start;padding-left:18px}
+#lobby .lobby-btns{position:absolute;right:16px;bottom:18px;width:min(46%,430px);z-index:5}
+#lobby .best{position:absolute;left:18px;bottom:110px;background:transparent;border:none}
+#lobby .note{display:none}
+.modes{display:flex;background:#223354;border-radius:4px;overflow:hidden;margin-bottom:12px}
+.modes span{flex:1;text-align:center;padding:14px 4px;font-weight:900;letter-spacing:1px;color:#aebdd6;font-size:13px;cursor:pointer}
+.modes span.on{background:#2f6bff;color:#fff}
+#btn-play{background:#16a34a;border-radius:4px;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
+#btn-cam{background:#2f6bff;border-radius:4px;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
+.joinhost{display:flex;gap:12px}.joinhost .btn{flex:1}
+@media (max-width:640px){.tabs{gap:14px}.tabs span{font-size:12px}#lobby .gunname{font-size:30px}#lobby .lobby-btns{width:58%}}
 </style>
 </head>
 <body>
@@ -266,10 +293,10 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
       <div class="coins"><span class="c">C</span><span id="coin-lobby">0</span></div>
     </div>
 
-    <div class="showcase">
+    <nav class="tabs"><span class="on">PLAY</span><span id="tab-armory">ARMORY</span><span>STANDINGS</span><span id="tab-store">STORE <i class="free">FREE</i></span></nav><div class="showcase">
       <div class="tag" id="skin-tag">EPIC</div>
       <div class="pistol-wrap" id="pistol-showcase"></div>
-      <div class="gunname">VIPER-9 <span id="skin-name">STANDARD</span></div>
+      <div class="gunname">VIPER <span id="skin-name"></span></div>
       <div class="gunsub">SEMI-AUTO SIDEARM &middot; 17-ROUND MAG &middot; 1V1 DUEL</div>
       <div class="stars" id="stars">★★★★★</div>
       <div class="statrow">
@@ -282,9 +309,9 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
 
     <div class="skinrow" id="skin-row"></div>
 
-    <div class="lobby-btns">
-      <button class="btn btn-play" id="btn-play">▶&nbsp; PLAY DUEL</button>
-      <button class="btn btn-cyan" id="btn-cam">📷&nbsp; CAMERA MODE — VR STYLE</button>
+    <div class="lobby-btns"><div class="modes"><span class="on">FREE FOR ALL</span><span>TEAMS</span><span>SOLO</span></div><div class="joinhost">
+      <button class="btn btn-play" id="btn-play">JOIN</button>
+      <button class="btn btn-cyan" id="btn-cam">HOST · CAMERA VR</button></div>
       <div class="btnrow">
         <button class="btn btn-ghost" id="btn-shop">🛒 BUY SKINS</button>
         <button class="btn btn-ghost" id="btn-trade">⇄ TRADE</button>
@@ -549,7 +576,7 @@ function show(id){
   if(id==="trade")renderTrade();
   renderShowcase();
 }
-$("btn-shop").onclick=()=>{sfx.click();show("shop");};
+document.getElementById("tab-armory").onclick=()=>show("shop");document.getElementById("tab-store").onclick=()=>show("shop");document.querySelectorAll(".modes span").forEach(m=>m.onclick=()=>{document.querySelectorAll(".modes span").forEach(x=>x.classList.remove("on"));m.classList.add("on");});$("btn-shop").onclick=()=>{sfx.click();show("shop");};
 $("btn-trade").onclick=()=>{sfx.click();show("trade");};
 $("btn-shop-back").onclick=()=>{sfx.click();show("lobby");};
 $("btn-trade-back").onclick=()=>{sfx.click();show("lobby");};
