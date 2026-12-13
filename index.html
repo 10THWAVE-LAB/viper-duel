@@ -238,6 +238,19 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
 #rotatehint{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;text-align:center;
   background:rgba(4,12,22,.92);color:#fff;font-weight:900;letter-spacing:1px;padding:24px}
 @media (orientation:portrait){#camera.active #rotatehint{display:flex}}
+
+#coverbtn{position:absolute;left:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:6;
+  background:rgba(6,18,31,.85);border:2px solid #22c55e;color:#22c55e;border-radius:999px;
+  padding:14px 18px;font-size:13px;font-weight:900;letter-spacing:1px;display:none}
+#coverbtn.show{display:block}
+#coverbtn:active{background:#14532d;color:#fff}
+#coverwall{position:absolute;left:0;right:0;bottom:0;height:34%;z-index:4;display:none;pointer-events:none;
+  background:linear-gradient(180deg,#6b543a,#3f2f1e);border-top:8px solid #8a6d4b;
+  box-shadow:0 -12px 30px rgba(0,0,0,.6)}
+#coverwall.show{display:block}
+#coverwall span{position:absolute;top:10px;left:50%;transform:translateX(-50%);color:#fde68a;
+  font-size:12px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 6px #000}
+#povgun.incover{transform:translateY(46%) rotate(6deg)}
 #cam-toggle{position:absolute;left:14px;top:10px;font-size:11px;letter-spacing:1px;font-weight:800;
   background:rgba(6,18,31,.75);border:1px solid var(--cyan);color:var(--cyan);padding:7px 10px;
   border-radius:999px;z-index:7}
@@ -410,10 +423,10 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
     </svg></div>
     <div id="camhit"></div>
     <div id="camdmg"></div>
-    <div id="camhint" style="display:none">TILT YOUR PHONE TO LOOK AROUND · TAP FIRE TO SHOOT</div>
+    <div id="camhint" style="display:none">TILT TO LOOK · HOLD COVER TO HIDE · RELEASE TO PEEK & SHOOT</div>
     <button id="camfire" style="display:none">FIRE</button>
     <button id="camreload" style="display:none">⟳</button>
-    <button id="cam-exit" style="display:none">✕ EXIT</button>
+    <div id="coverwall"><span>IN COVER — LOOK AROUND, RELEASE TO PEEK</span></div><button id="coverbtn">🛡 COVER</button><button id="cam-exit" style="display:none">✕ EXIT</button>
     <div id="camend">
       <div class="endcard">
         <div id="camend-title">VICTORY</div>
@@ -1137,7 +1150,7 @@ async function camStart(){try{if(screen.orientation&&screen.orientation.lock)awa
   CAM.viewYaw=0;CAM.viewPitch=0;CAM.botYaw=0;CAM.botPitch=0;CAM.lastBotShot=0;
   CAM.baseGamma=null;CAM.baseBeta=null;
   $("camhud").style.display="block";$("camcross").style.display="block";
-  $("povgun").classList.add("show");$("camfire").style.display="flex";$("camreload").style.display="flex";
+  $("povgun").classList.add("show");$("coverbtn").classList.add("show");$("camfire").style.display="flex";$("camreload").style.display="flex";
   $("cam-exit").style.display="block";$("camhint").style.display="block";
   $("cambot").classList.add("show");
   camUpdateHUD();
@@ -1186,7 +1199,7 @@ function camLoop(t){
   // bot shoots back when on screen
   if(pos.visible&&t-CAM.lastBotShot>rand(1600,2600)){
     CAM.lastBotShot=t;
-    CAM.hpYou=Math.max(0,CAM.hpYou-rand(7,11));
+    if(!CAM.inCover)CAM.hpYou=Math.max(0,CAM.hpYou-rand(7,11));
     sfx.hurt();
     $("camdmg").classList.add("show");
     setTimeout(()=>$("camdmg").classList.remove("show"),220);
@@ -1220,7 +1233,7 @@ function camStop(){
    $("cambot").classList.remove("show");$("povgun").classList.remove("show");
 }
 function camFire(){
-  if(!CAM.active||CAM.ended)return;
+  if(!CAM.active||CAM.ended||CAM.inCover)return;
   ac();
   if(CAM.mag<=0){
     sfx.dry();
@@ -1259,6 +1272,12 @@ $("camfire").addEventListener("pointerdown",e=>{e.preventDefault();camFire();});
 $("camreload").addEventListener("pointerdown",e=>{e.preventDefault();
   if(CAM.active&&CAM.reserve>0&&CAM.mag<17){CAM.mag=Math.min(17,CAM.reserve);CAM.reserve-=Math.min(17,CAM.reserve);sfx.reload();camUpdateHUD();}
 });
+const coverOn=e=>{e.preventDefault();CAM.inCover=true;$("coverwall").classList.add("show");$("povgun").classList.add("incover");};
+const coverOff=()=>{CAM.inCover=false;$("coverwall").classList.remove("show");$("povgun").classList.remove("incover");};
+$("coverbtn").addEventListener("pointerdown",coverOn);
+$("coverbtn").addEventListener("pointerup",coverOff);
+$("coverbtn").addEventListener("pointerleave",coverOff);
+$("coverbtn").addEventListener("pointercancel",coverOff);
 // drag to aim when no gyro (or as extra control)
 camVideo.addEventListener("pointerdown",e=>{CAM.dragging=true;CAM.dragX=e.clientX;CAM.dragY=e.clientY;});
 camVideo.addEventListener("pointermove",e=>{
