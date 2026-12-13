@@ -281,6 +281,22 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
 #btn-cam{background:#2f6bff;border-radius:4px;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
 .joinhost{display:flex;gap:12px}.joinhost .btn{flex:1}
 @media (max-width:640px){.tabs{gap:14px}.tabs span{font-size:12px}#lobby .gunname{font-size:30px}#lobby .lobby-btns{width:58%}}
+
+.gungrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:16px}
+.guncard{background:linear-gradient(180deg,#24365e,#16233f);border:1px solid #33477a;border-radius:10px;padding:14px;text-align:center}
+.guncard svg{width:100%;height:80px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.6))}
+.guncard b{display:block;font-size:17px;letter-spacing:1px;margin-top:8px}
+.guncard span{font-size:11px;letter-spacing:1px}
+.rar-common{color:#cbd5e1}.rar-uncommon{color:#4ade80}.rar-rare{color:#38bdf8}.rar-epic{color:#c084fc}.rar-legendary{color:#f59e0b}
+.guncard .stats{font-size:11px;color:#aebdd6;margin-top:6px;line-height:1.6}
+.guncard button{margin-top:10px;width:100%;padding:10px;border:none;border-radius:6px;background:#2f6bff;color:#fff;font-weight:900;cursor:pointer}
+.guncard button.owned{background:#16a34a}
+table.stand{width:calc(100% - 32px);margin:16px;border-collapse:collapse}
+table.stand th,table.stand td{padding:12px;text-align:left;border-bottom:1px solid #33477a}
+table.stand th{color:#aebdd6;letter-spacing:1px;font-size:12px}
+table.stand tr.me{background:rgba(47,107,255,.25);font-weight:900}
+.pagehead{display:flex;align-items:center;gap:16px;padding:14px 16px}
+.pagehead h2{letter-spacing:2px}
 </style>
 </head>
 <body>
@@ -293,7 +309,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
       <div class="coins"><span class="c">C</span><span id="coin-lobby">0</span></div>
     </div>
 
-    <nav class="tabs"><span class="on">PLAY</span><span id="tab-armory">ARMORY</span><span>STANDINGS</span><span id="tab-store">STORE <i class="free">FREE</i></span></nav><div class="showcase">
+    <nav class="tabs"><span class="on">PLAY</span><span id="tab-armory">ARMORY</span><span id="tab-standings">STANDINGS</span><span id="tab-store">STORE <i class="free">FREE</i></span></nav><div class="showcase">
       <div class="tag" id="skin-tag">EPIC</div>
       <div class="pistol-wrap" id="pistol-showcase"></div>
       <div class="gunname">VIPER <span id="skin-name"></span></div>
@@ -326,6 +342,10 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
     <p class="note" style="margin-top:auto;padding-bottom:14px">Fan-made mini-game inspired by Blood Strike.<br>Original art &amp; sounds only — not affiliated with NetEase.<br>No real multiplayer. No real-money trading.</p>
   </section>
 
+
+  <section id="armory" class="screen"><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>ARMORY</h2></div><div class="gungrid" id="armory-grid"></div></section>
+  <section id="standings" class="screen"><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>STANDINGS</h2></div><div id="standings-body"></div></section>
+  <section id="store" class="screen"><div class="pagehead"><button class="backbtn" onclick="show('lobby')">‹ BACK</button><h2>STORE</h2><div class="coins"><span class="c">C</span><span id="coin-store">0</span></div></div><div class="gungrid" id="store-grid"></div></section>
   <!-- ============ SHOP ============ -->
   <section id="shop" class="screen">
     <div class="topbar">
@@ -576,7 +596,7 @@ function show(id){
   if(id==="trade")renderTrade();
   renderShowcase();
 }
-document.getElementById("tab-armory").onclick=()=>show("shop");document.getElementById("tab-store").onclick=()=>show("shop");document.querySelectorAll(".modes span").forEach(m=>m.onclick=()=>{document.querySelectorAll(".modes span").forEach(x=>x.classList.remove("on"));m.classList.add("on");});$("btn-shop").onclick=()=>{sfx.click();show("shop");};
+document.getElementById("tab-armory").onclick=()=>{renderGuns();show("armory");};document.getElementById("tab-store").onclick=()=>{renderGuns();show("store");};document.getElementById("tab-standings").onclick=()=>{renderStandings();show("standings");};document.querySelectorAll(".modes span").forEach(m=>m.onclick=()=>{document.querySelectorAll(".modes span").forEach(x=>x.classList.remove("on"));m.classList.add("on");});$("btn-shop").onclick=()=>{sfx.click();show("shop");};
 $("btn-trade").onclick=()=>{sfx.click();show("trade");};
 $("btn-shop-back").onclick=()=>{sfx.click();show("lobby");};
 $("btn-trade-back").onclick=()=>{sfx.click();show("lobby");};
@@ -1124,6 +1144,28 @@ $("btn-play").onclick=()=>{ac();sfx.click();startMatch();};
 $("btn-rematch").onclick=()=>{sfx.click();startMatch();};
 $("btn-lobby").onclick=()=>{G.running=false;sfx.click();show("lobby");};
 
+
+const GUNS=[
+ {name:"VIPER",rar:"UNCOMMON",cls:"uncommon",lv:2,dmg:34,mag:17,price:0,c1:"#111827",c2:"#b45309"},
+ {name:"FANG-9",rar:"COMMON",cls:"common",lv:1,dmg:28,mag:15,price:150,c1:"#334155",c2:"#64748b"},
+ {name:"COBRA",rar:"RARE",cls:"rare",lv:3,dmg:40,mag:17,price:400,c1:"#0c2a3a",c2:"#38bdf8"},
+ {name:"MAMBA X",rar:"EPIC",cls:"epic",lv:4,dmg:48,mag:19,price:800,c1:"#2a1040",c2:"#c084fc"},
+ {name:"GOLD VIPER",rar:"LEGENDARY",cls:"legendary",lv:5,dmg:56,mag:21,price:1500,c1:"#3a2a05",c2:"#f59e0b"},
+ {name:"STEALTH",rar:"RARE",cls:"rare",lv:3,dmg:42,mag:16,price:500,c1:"#052e16",c2:"#4ade80"}];
+function gunSVG(g){return `<svg viewBox="0 0 220 110"><rect x="30" y="18" width="160" height="30" rx="7" fill="${g.c1}" stroke="${g.c2}" stroke-width="3"/><rect x="150" y="24" width="26" height="12" fill="${g.c2}"/><rect x="196" y="12" width="8" height="10" fill="${g.c2}"/><path d="M52 48 L150 48 L142 68 L96 68 L92 58 L60 58 Z" fill="${g.c1}" stroke="#4b5563" stroke-width="2"/><path d="M58 58 L96 58 L84 104 L52 100 Z" fill="#0b1220" stroke="${g.c2}" stroke-width="3"/><path d="M104 58 q22 14 4 26" fill="none" stroke="#9ca3af" stroke-width="5"/></svg>`}
+function gunCard(g,store){const owned=g.price===0||(save.owned||[]).includes(g.name);
+ return `<div class="guncard">${gunSVG(g)}<b>${g.name}</b><span class="rar-${g.cls}">${g.rar} · LV ${g.lv}</span><div class="stats">DAMAGE ${g.dmg} · MAG ${g.mag}</div>${store?`<button class="${owned?'owned':''}" onclick="buyGun('${g.name}')">${owned?'OWNED':'BUY · '+g.price+' C'}</button>`:`<button onclick="equipGun('${g.name}')">${save.gun===g.name?'EQUIPPED':'EQUIP'}</button>`}</div>`}
+function renderGuns(){$("armory-grid").innerHTML=GUNS.map(g=>gunCard(g,false)).join("");
+ $("store-grid").innerHTML=GUNS.map(g=>gunCard(g,true)).join("");$("coin-store").textContent=save.coins;}
+function equipGun(n){save.gun=n;persist();renderGuns();}
+function buyGun(n){const g=GUNS.find(x=>x.name===n);save.owned=save.owned||[];
+ if(save.owned.includes(n)||g.price===0)return;
+ if(save.coins<g.price){alert("Not enough coins — win duels to earn more.");return;}
+ save.coins-=g.price;save.owned.push(n);save.gun=n;persist();renderGuns();renderShowcase();}
+function renderStandings(){const rows=[["RAZOR",42,38],["VIPER-BOT",35,30],["GHOST",28,24],["YOU",save.wins||0,save.kills||0],["NOVA",18,15],["ECHO",12,10]]
+ .sort((a,b)=>b[1]-a[1]);
+ $("standings-body").innerHTML=`<table class="stand"><tr><th>#</th><th>PLAYER</th><th>WINS</th><th>KILLS</th></tr>`+
+ rows.map((r,i)=>`<tr class="${r[0]==='YOU'?'me':''}"><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")+"</table>";}
 /* ================= CAMERA MODE (VR-style: rear camera arena) ================= */
 const CAM={stream:null,active:false,viewYaw:0,viewPitch:0,botYaw:0,botPitch:0,
   hpYou:100,hpBot:100,mag:17,reserve:51,timer:45,lastBotShot:0,raf:0,lastT:0,
