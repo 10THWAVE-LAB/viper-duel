@@ -312,6 +312,8 @@ table.stand tr.me{background:rgba(47,107,255,.25);font-weight:900}
 
 #lobby{background:linear-gradient(rgba(10,18,36,.55),rgba(10,18,36,.75)),url(assets/lobby.webp) center/cover}
 #training{background:url(assets/training.webp) center/cover}
+#camera.virtual{background:url(assets/training.webp) center/cover}
+#camera.virtual #camvideo{display:none}
 #armory,#store,#standings{background:linear-gradient(rgba(10,18,36,.82),rgba(10,18,36,.92)),url(assets/armory.webp) center/cover}
 
 .hot{position:absolute;z-index:20;background:transparent;border:none;cursor:pointer}
@@ -326,7 +328,7 @@ table.stand tr.me{background:rgba(47,107,255,.25);font-weight:900}
 <div id="app">
 
   <!-- ============ LOBBY ============ -->
-  <section id="lobby" class="screen active"><button class="hot" style="left:28%;top:2%;width:12%;height:9%" onclick="show('lobby')"></button><button class="hot" style="left:41%;top:2%;width:12%;height:9%" onclick="renderGuns();show('armory')"></button><button class="hot" style="left:51%;top:2%;width:12%;height:9%" onclick="renderStandings();show('standings')"></button><button class="hot" style="left:63%;top:2%;width:10%;height:9%" onclick="renderGuns();show('store')"></button><button class="hot" style="left:54%;top:82%;width:19%;height:10%" onclick="startMatch()"></button><button class="hot" style="left:75%;top:82%;width:19%;height:10%" onclick="camExplain()"></button><button class="hot" style="left:54%;top:73%;width:40%;height:8%" onclick="startTraining()"></button>
+  <section id="lobby" class="screen active"><button class="hot" style="left:28%;top:2%;width:12%;height:9%" onclick="show('lobby')"></button><button class="hot" style="left:41%;top:2%;width:12%;height:9%" onclick="renderGuns();show('armory')"></button><button class="hot" style="left:51%;top:2%;width:12%;height:9%" onclick="renderStandings();show('standings')"></button><button class="hot" style="left:63%;top:2%;width:10%;height:9%" onclick="renderGuns();show('store')"></button><button class="hot" style="left:54%;top:82%;width:19%;height:10%" onclick="startVirtual()"></button><button class="hot" style="left:75%;top:82%;width:19%;height:10%" onclick="camExplain()"></button><button class="hot" style="left:54%;top:73%;width:40%;height:8%" onclick="startTraining()"></button>
     <div class="topbar">
       <div class="logo">VIPER<b>DUEL</b><small>PISTOL ARENA</small></div>
       <div class="coins"><span class="c">C</span><span id="coin-lobby">0</span></div>
@@ -1282,6 +1284,18 @@ async function camStart(){try{if(screen.orientation&&screen.orientation.lock)awa
   CAM.raf=requestAnimationFrame(camLoop);
   setTimeout(()=>{$("camhint").style.display="none";},6000);
 }
+
+function startVirtual(){show("camera");$("camera").classList.add("virtual");
+ $("camfallback").classList.remove("show");$("camend").classList.remove("show");
+ CAM.active=true;CAM.ended=false;CAM.hpYou=100;CAM.hpBot=100;CAM.mag=17;CAM.reserve=51;CAM.timer=45;
+ CAM.viewYaw=0;CAM.viewPitch=0;CAM.botYaw=0;CAM.botPitch=0;CAM.lastBotShot=0;CAM.baseGamma=null;CAM.baseBeta=null;
+ $("camhud").style.display="block";$("camcross").style.display="block";
+ $("povgun").classList.add("show");$("coverbtn").classList.add("show");
+ $("camfire").style.display="flex";$("camreload").style.display="flex";
+ $("cam-exit").style.display="block";$("camhint").style.display="block";$("cambot").classList.add("show");
+ camUpdateHUD();window.addEventListener("deviceorientation",camGyro);
+ CAM.lastT=performance.now();cancelAnimationFrame(CAM.raf);CAM.raf=requestAnimationFrame(camLoop);
+ setTimeout(()=>{$("camhint").style.display="none";},6000);}
 function camGyro(e){
   if(!CAM.active)return;
   if(e.gamma==null)return;
