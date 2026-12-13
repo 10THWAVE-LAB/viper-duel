@@ -226,6 +226,18 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
   padding:6px 10px;border-radius:999px;z-index:4;pointer-events:none;white-space:nowrap}
 #camend{position:absolute;inset:0;background:rgba(4,12,22,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
 #camend.show{display:flex}
+
+/* POV gun + landscape */
+#povgun{position:absolute;right:-10px;bottom:-14px;width:min(46vw,340px);z-index:5;pointer-events:none;display:none;
+  filter:drop-shadow(-6px 10px 16px rgba(0,0,0,.8));transform-origin:80% 90%}
+#povgun.show{display:block}
+#povgun.recoil{animation:recoil .16s ease-out}
+@keyframes recoil{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(14px) rotate(3deg)}100%{transform:translateY(0) rotate(0)}}
+#muzzle{opacity:0}
+#povgun.recoil #muzzle{opacity:1}
+#rotatehint{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;text-align:center;
+  background:rgba(4,12,22,.92);color:#fff;font-weight:900;letter-spacing:1px;padding:24px}
+@media (orientation:portrait){#camera.active #rotatehint{display:flex}}
 #cam-toggle{position:absolute;left:14px;top:10px;font-size:11px;letter-spacing:1px;font-weight:800;
   background:rgba(6,18,31,.75);border:1px solid var(--cyan);color:var(--cyan);padding:7px 10px;
   border-radius:999px;z-index:7}
@@ -382,6 +394,20 @@ button{font-family:inherit;cursor:pointer;border:none;color:var(--txt)}
     </div>
     <div id="camcross" style="display:none"><div class="ring"></div></div>
     <div id="cambot"><div class="botlabel">VIPER-BOT</div><div class="botbody"><svg viewBox="0 0 170 205" xmlns="http://www.w3.org/2000/svg"><ellipse cx="85" cy="196" rx="52" ry="8" fill="rgba(0,0,0,.45)"/><rect x="58" y="150" width="20" height="42" rx="8" fill="#1f2937" stroke="#ef4444" stroke-width="3"/><rect x="92" y="150" width="20" height="42" rx="8" fill="#1f2937" stroke="#ef4444" stroke-width="3"/><rect x="18" y="82" width="22" height="62" rx="11" fill="#374151" stroke="#ef4444" stroke-width="3" transform="rotate(14 29 82)"/><rect x="130" y="82" width="22" height="62" rx="11" fill="#374151" stroke="#ef4444" stroke-width="3" transform="rotate(-14 141 82)"/><rect x="42" y="72" width="86" height="88" rx="20" fill="#111827" stroke="#ef4444" stroke-width="4"/><rect x="58" y="88" width="54" height="38" rx="10" fill="#7f1d1d"/><circle cx="85" cy="107" r="13" fill="#ef4444"/><circle cx="85" cy="107" r="6" fill="#fecaca"/><rect x="60" y="134" width="50" height="8" rx="4" fill="#f59e0b"/><rect x="38" y="14" width="94" height="66" rx="22" fill="#1f2937" stroke="#ef4444" stroke-width="4"/><rect x="52" y="34" width="66" height="22" rx="11" fill="#000"/><circle cx="70" cy="45" r="7" fill="#ef4444"/><circle cx="100" cy="45" r="7" fill="#ef4444"/><rect x="68" y="62" width="34" height="6" rx="3" fill="#9ca3af"/><line x1="85" y1="14" x2="85" y2="2" stroke="#ef4444" stroke-width="4"/><circle cx="85" cy="4" r="5" fill="#f59e0b"/><rect x="28" y="30" width="12" height="30" rx="6" fill="#374151" stroke="#ef4444" stroke-width="3"/><rect x="130" y="30" width="12" height="30" rx="6" fill="#374151" stroke="#ef4444" stroke-width="3"/></svg></div><div class="bothp"><i id="cambot-hp" style="width:100%"></i></div></div>
+    <div id="rotatehint"><div>ROTATE YOUR PHONE<br><span style="font-size:13px;color:#9fb3c8">Landscape mode — like a real FPS</span></div></div>
+    <div id="povgun"><svg viewBox="0 0 340 260" xmlns="http://www.w3.org/2000/svg">
+    <g id="muzzle"><path d="M118 38 L88 18 L104 44 L72 40 L102 58 L84 78 L118 62 Z" fill="#fde047"/><circle cx="112" cy="50" r="12" fill="#f59e0b"/></g>
+    <rect x="112" y="34" width="150" height="34" rx="8" fill="#111827" stroke="#374151" stroke-width="3"/>
+    <rect x="112" y="34" width="26" height="34" fill="#000"/>
+    <rect x="238" y="26" width="34" height="16" rx="4" fill="#1f2937" stroke="#4b5563" stroke-width="2"/>
+    <circle cx="255" cy="30" r="3" fill="#e5e7eb"/><rect x="122" y="26" width="8" height="12" fill="#1f2937"/><circle cx="126" cy="26" r="3" fill="#e5e7eb"/>
+    <path d="M150 68 L262 68 L252 108 L196 108 L190 92 L158 92 Z" fill="#1f2937" stroke="#374151" stroke-width="3"/>
+    <path d="M196 108 L252 108 L238 196 L196 190 Z" fill="#111827" stroke="#374151" stroke-width="3"/>
+    <path d="M170 92 q34 26 8 44 q-24 -18 -8 -44" fill="none" stroke="#4b5563" stroke-width="7"/>
+    <path d="M188 150 q70 -18 96 34 q18 44 -22 66 l-92 10 q-34 -58 18 -110" fill="#8a6d4b" stroke="#5b4630" stroke-width="4"/>
+    <path d="M196 160 q44 -8 62 22 M192 188 q48 -6 70 20" stroke="#5b4630" stroke-width="5" fill="none"/>
+    <path d="M238 196 l70 64 l-120 0 q6 -44 50 -64" fill="#6b543a" stroke="#5b4630" stroke-width="4"/>
+    </svg></div>
     <div id="camhit"></div>
     <div id="camdmg"></div>
     <div id="camhint" style="display:none">TILT YOUR PHONE TO LOOK AROUND · TAP FIRE TO SHOOT</div>
@@ -1084,7 +1110,7 @@ function camExplain(){
       "Your rear camera becomes the arena — turn your phone around and VIPER-BOT appears in your room, VR-style. Your video stays on your device: nothing is recorded, saved or uploaded. We also use your phone's motion sensors to aim. Tap ALLOW CAMERA to start.",true);
   }
 }
-async function camStart(){
+async function camStart(){try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock("landscape");}catch(e){}
   $("camfallback").classList.remove("show");
   // iOS motion permission
   try{
@@ -1111,7 +1137,7 @@ async function camStart(){
   CAM.viewYaw=0;CAM.viewPitch=0;CAM.botYaw=0;CAM.botPitch=0;CAM.lastBotShot=0;
   CAM.baseGamma=null;CAM.baseBeta=null;
   $("camhud").style.display="block";$("camcross").style.display="block";
-  $("camfire").style.display="flex";$("camreload").style.display="flex";
+  $("povgun").classList.add("show");$("camfire").style.display="flex";$("camreload").style.display="flex";
   $("cam-exit").style.display="block";$("camhint").style.display="block";
   $("cambot").classList.add("show");
   camUpdateHUD();
@@ -1191,7 +1217,7 @@ function camStop(){
   window.removeEventListener("deviceorientation",camGyro);
   if(CAM.stream){CAM.stream.getTracks().forEach(tr=>tr.stop());CAM.stream=null;}
   camVideo.srcObject=null;
-  $("cambot").classList.remove("show");
+   $("cambot").classList.remove("show");$("povgun").classList.remove("show");
 }
 function camFire(){
   if(!CAM.active||CAM.ended)return;
@@ -1201,7 +1227,7 @@ function camFire(){
     if(CAM.reserve>0){CAM.mag=Math.min(17,CAM.reserve);CAM.reserve-=CAM.mag;sfx.reload();}
     camUpdateHUD();return;
   }
-  CAM.mag--;sfx.shoot();
+  CAM.mag--;sfx.shoot();const pg=$("povgun");pg.classList.remove("recoil");void pg.offsetWidth;pg.classList.add("recoil");if(navigator.vibrate)navigator.vibrate(35);
   const pos=camBotScreen();
   const hit=pos.visible&&Math.abs(pos.dx)<9&&Math.abs(pos.dy)<11;
   const h=$("camhit");
