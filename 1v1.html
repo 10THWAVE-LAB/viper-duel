@@ -10,7 +10,7 @@ button{background:#f5b301;border:0;padding:16px 34px;border-radius:12px;font-wei
 #gun{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:110px}</style></head><body>
 <video id=cam autoplay playsinline muted></video>
 <div id=hud><div id=hp>YOU 100 · ENEMY 100</div><div id=msg></div><div id=enemy>🤖</div><div id=gun>🔫</div><button id=aim>AIM</button><button id=fire>FIRE</button></div>
-<div id=ui><h1>VIPER DUEL 1v1</h1><div id=code></div><button onclick=host()>HOST</button><input id=joinCode placeholder="CODE"><button onclick=join()>JOIN</button><p>Real player vs player. Landscape, allow camera.</p></div>
+<div id=ui><h1>VIPER DUEL FREE FOR ALL</h1><div id=code></div><button onclick=host()>HOST</button><input id=joinCode placeholder="CODE"><button onclick=join()>JOIN</button><p>Players only, no bots. Free for all. Landscape, allow camera.</p></div>
 <script>
 let peer,conn,myHP=100,enHP=100,ex=50;
 async function startCam(){try{cam.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(e){}}
