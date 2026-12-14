@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Viper Duel 1v1</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>body{margin:0;background:#080d1a;color:#fff;font-family:sans-serif;overflow:hidden}video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#080d1a;z-index:5}
+button{background:#f5b301;border:0;padding:16px 34px;border-radius:12px;font-weight:900;font-size:18px}input{padding:14px;font-size:20px;text-align:center;border-radius:10px;text-transform:uppercase}
+#hud{position:fixed;inset:0;display:none;z-index:4}#enemy{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);font-size:90px;transition:left .1s,top .1s}
+#fire{position:absolute;right:36px;bottom:36px;width:110px;height:110px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.15);color:#fff;font-weight:900}
+#aim{position:absolute;left:36px;bottom:36px;width:110px;height:110px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.1);color:#fff}
+#hp{position:absolute;top:16px;left:16px;font-weight:900;text-shadow:0 2px 6px #000}#msg{position:absolute;top:16px;right:16px;font-weight:900;text-shadow:0 2px 6px #000}
+#gun{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:110px}</style></head><body>
+<video id=cam autoplay playsinline muted></video>
+<div id=hud><div id=hp>YOU 100 · ENEMY 100</div><div id=msg></div><div id=enemy>🤖</div><div id=gun>🔫</div><button id=aim>AIM</button><button id=fire>FIRE</button></div>
+<div id=ui><h1>VIPER DUEL 1v1</h1><div id=code></div><button onclick=host()>HOST</button><input id=joinCode placeholder="CODE"><button onclick=join()>JOIN</button><p>Real player vs player. Landscape, allow camera.</p></div>
+<script>
+let peer,conn,myHP=100,enHP=100,ex=50;
+async function startCam(){try{cam.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(e){}}
+function begin(){ui.style.display="none";hud.style.display="block";startCam();msg.textContent="CONNECTED — FIGHT!"}
+function wire(c){conn=c;c.on("open",begin);c.on("data",d=>{if(d.t==="hit"){myHP-=d.d;upd();if(myHP<=0){msg.textContent="DEFEAT";c.send({t:"win"})}}if(d.t==="move"){ex=d.x;enemy.style.left=ex+"%"}if(d.t==="win")msg.textContent="VICTORY!"})}
+function upd(){hp.textContent=`YOU ${Math.max(0,myHP)} · ENEMY ${Math.max(0,enHP)}`}
+function host(){const c=Math.random().toString(36).slice(2,7).toUpperCase();peer=new Peer("viperduel-"+c);peer.on("open",()=>code.textContent="CODE: "+c+" — share to friend");peer.on("connection",wire)}
+function join(){peer=new Peer();peer.on("open",()=>wire(peer.connect("viperduel-"+joinCode.value.trim().toUpperCase())))}
+fire.ontouchstart=e=>{e.preventDefault();const hit=Math.abs(ex-50)<18;if(hit&&conn){enHP-=25;conn.send({t:"hit",d:25});upd();msg.textContent="HIT -25"}else msg.textContent="MISS"};
+let ax=50;aim.ontouchmove=e=>{ax=Math.max(5,Math.min(95,ax+(e.touches[0].clientX/innerWidth-.5)*4));if(conn)conn.send({t:"move",x:ax})};
+addEventListener("deviceorientation",e=>{if(conn&&e.gamma)conn.send({t:"move",x:50+e.gamma})});
+</script></body></html>
