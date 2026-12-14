@@ -119,7 +119,7 @@ ${tr?"":`<div class="a" id="joy" style="left:24px;bottom:20px;width:124px;height
 <button class="a r" id="fire" style="right:18px;bottom:22px">FIRE</button><button class="a" id="rel" style="right:24px;bottom:126px">RELOAD</button>`;
 const c=$("canvas"),x=c.getContext("2d");c.width=W;c.height=H;
 const msg=t=>$("#msg").textContent=t;
-if(host&&!pv)msg("Room "+Math.random().toString(36).slice(2,6).toUpperCase()+" hosted · bots fill the empty slots");
+if(host&&!pv)msg("HOST ROOM "+Math.random().toString(36).slice(2,6).toUpperCase()+" · Turn ON phone hotspot, friends connect to your hotspot then open the game link and JOIN · bots fill empty slots");
 $("#x").onclick=()=>page("Play");
 const reload=()=>{if(!rl&&ammo<mag){rl=1.8;click(0);click(.45);click(.95);click(1.45);click(1.7)}};$("#rel").onclick=reload;
 let lf=0,kick=0,parts=[],sk,AC,dmg={},px=0,sent=0;
